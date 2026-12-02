@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <footer th:fragment="footer" class="modern-footer">
+        <div class="footer-top">
+            <div class="container">
+                <div class="row">
+                    
+                    <!-- Company Info & Contact -->
+                    <div class="col-12 col-md-6 col-lg-3 footer-col">
+                        <div class="footer-brand">
+                            <i class="fas fa-couch"></i>
+                            <h3>FurnGallery</h3>
+                        </div>
+
+                        <p class="footer-about">
+                            Experience furniture shopping like never before with our interactive 3D viewer.
+                            We bring your dream furniture to life before you buy.
+                        </p>
+
+                        <div class="footer-contact">
+                            <div class="contact-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>123 Design Street, Creative City, DC 12345</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-phone-alt"></i>
+                                <span>+91 88504 78965</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-envelope"></i>
+                                <span>info@furngallery.com</span>
+                            </div>
+                            <div class="contact-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Mon - Sat: 9:00 AM - 8:00 PM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Links -->
+                    <div class="col-12 col-md-6 col-lg-2 footer-col">
+                        <h4 class="footer-title">Quick Links</h4>
+                        <ul class="footer-links">
+                            <li><a href="/" th:href="@{/}"><i class="fas fa-chevron-right"></i> Home</a></li>
+                            <li><a href="/products" th:href="@{/products}"><i class="fas fa-chevron-right"></i> Products</a></li>
+                            <li><a href="/products/3d" th:href="@{/products/3d}"><i class="fas fa-chevron-right"></i> 3D Gallery</a></li>
+                            <li><a href="/about" th:href="@{/about}"><i class="fas fa-chevron-right"></i> About Us</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Categories -->
+                    <div class="col-12 col-md-6 col-lg-2 footer-col">
+                        <h4 class="footer-title">Categories</h4>
+                        <ul class="footer-links">
+                            <li><a href="/products?category=Sofas" th:href="@{/products(category='Sofas')}"><i class="fas fa-chevron-right"></i> Sofas</a></li>
+                            <li><a href="/products?category=Dining Tables" th:href="@{/products(category='Dining Tables')}"><i class="fas fa-chevron-right"></i> Dining Tables</a></li>
+                            <li><a href="/products?category=Chairs" th:href="@{/products(category='Chairs')}"><i class="fas fa-chevron-right"></i> Chairs</a></li>
+                            <li><a href="/products?category=Beds" th:href="@{/products(category='Beds')}"><i class="fas fa-chevron-right"></i> Beds</a></li>
+                            <li><a href="/products?category=Office" th:href="@{/products(category='Office')}"><i class="fas fa-chevron-right"></i> Office Furniture</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Contact Form + Social -->
+                    <div class="col-12 col-md-6 col-lg-5 footer-col">
+                        <h4 class="footer-title">Send us a Message</h4>
+                        <p class="newsletter-text">Have questions? We'd love to hear from you.</p>
+
+                        <!-- Success Message -->
+                        <div id="successMessage" style="display: none; color: green; background: #e8f5e9; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                            ✅ Thank you! Your message has been sent.
+                        </div>
+
+                        <!-- Contact Form -->
+                        <div class="contact-form">
+                            <div class="form-group">
+                                <input type="text" id="name" class="form-control" placeholder="Your Name">
+                            </div>
+                            <div class="form-group">
+                                <input type="email" id="email" class="form-control" placeholder="Your Email">
+                            </div>
+                            <div class="form-group">
+                                <input type="tel" id="phone" class="form-control" placeholder="Phone Number">
+                            </div>
+                            <div class="form-group">
+                                <textarea id="message" class="form-control" placeholder="Your Message" rows="3"></textarea>
+                            </div>
+
+                            <button type="button" class="btn-submit" onclick="
+                                var btn = this;
+                                var name = document.getElementById('name').value;
+                                var email = document.getElementById('email').value;
+                                var phone = document.getElementById('phone').value;
+                                var message = document.getElementById('message').value;
+
+                                if (!name || !email || !message) {
+                                    alert('Please fill name, email and message');
+                                    return;
+                                }
+
+                                btn.innerText = 'Sending...';
+                                btn.disabled = true;
+
+                                var s = document.createElement('script');
+                                s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js';
+                                s.onload = function() {
+                                    emailjs.init('lG4ry3lnB7tVV5hPj');
+                                    emailjs.send('service_3aifcvs', 'template_7m7nyyq', {
+                                        name: name,
+                                        email: email,
+                                        phone: phone || 'Not provided',
+                                        message: message
+                                    }).then(function() {
+                                        document.getElementById('successMessage').style.display = 'block';
+                                        document.getElementById('name').value = '';
+                                        document.getElementById('email').value = '';
+                                        document.getElementById('phone').value = '';
+                                        document.getElementById('message').value = '';
+                                        btn.innerText = 'Send Message';
+                                        btn.disabled = false;
+                                        setTimeout(function() {
+                                            document.getElementById('successMessage').style.display = 'none';
+                                        }, 3000);
+                                    }).catch(function(error) {
+                                        alert('Error: ' + error);
+                                        btn.innerText = 'Send Message';
+                                        btn.disabled = false;
+                                    });
+                                };
+                                document.head.appendChild(s);
+                            ">
+                                Send Message
+                            </button>
+                        </div>
+
+                        <!-- Social Media -->
+                        <div class="social-section">
+                            <h5 class="social-title">Follow Us</h5>
+                            <div class="social-links">
+                                <a href="https://www.facebook.com/" target="_blank" class="social-link facebook" title="Facebook">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="https://www.instagram.com/" target="_blank" class="social-link instagram" title="Instagram">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                                <a href="https://twitter.com/" target="_blank" class="social-link twitter" title="Twitter">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="https://www.pinterest.com/" target="_blank" class="social-link pinterest" title="Pinterest">
+                                    <i class="fab fa-pinterest-p"></i>
+                                </a>
+                                <a href="https://www.linkedin.com/" target="_blank" class="social-link linkedin" title="LinkedIn">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="https://www.youtube.com/" target="_blank" class="social-link youtube" title="YouTube">
+                                    <i class="fab fa-youtube"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Payment Icons -->
+                        <div class="payment-methods">
+                            <h5 class="payment-title">We Accept</h5>
+                            <div class="payment-icons">
+                                <i class="fab fa-cc-visa"></i>
+                                <i class="fab fa-cc-mastercard"></i>
+                                <i class="fab fa-cc-paypal"></i>
+                                <i class="fab fa-google-pay"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-12 col-md-6">
+                        <p class="copyright">
+                            © 2026 FurnGallery. All Rights Reserved.
+                        </p>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <div class="footer-bottom-links">
+                            <a href="#">Privacy Policy</a>
+                            <a href="#">Terms & Conditions</a>
+                            <a href="#">Support</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Back to Top -->
+        <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+
+        <script>
+            window.addEventListener('scroll', function () {
+                const backToTop = document.getElementById('backToTop');
+                if (window.scrollY > 300) {
+                    backToTop.classList.add('show');
+                } else {
+                    backToTop.classList.remove('show');
+                }
+            });
+        </script>
+    </footer>
+</body>
+</html>

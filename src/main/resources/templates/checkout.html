@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - FurnGallery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* QR Code Modal Styles */
+        .qr-modal .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .qr-modal .modal-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            border: none;
+        }
+        
+        .qr-modal .modal-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+        
+        .qr-modal .modal-body {
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .qr-code-img {
+            width: 250px;
+            height: 250px;
+            margin: 0 auto 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 15px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .upi-id-box {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 18px;
+            border-radius: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            margin: 20px 0;
+            border: 2px dashed #e67e22;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .upi-id-box i {
+            color: #e67e22;
+            margin-right: 10px;
+        }
+        
+        .amount-display {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #27ae60;
+            margin: 20px 0;
+            text-shadow: 0 3px 8px rgba(39, 174, 96, 0.2);
+        }
+        
+        .payment-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #e67e22;
+        }
+        
+        .payment-details p {
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 1rem;
+        }
+        
+        .payment-details strong {
+            color: #2c3e50;
+            width: 100px;
+            display: inline-block;
+        }
+        
+        .btn-payment-confirm {
+            background: linear-gradient(135deg, #27ae60, #219a52);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            width: 100%;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        
+        .btn-payment-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+        }
+        
+        .btn-payment-cancel {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-payment-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(149, 165, 166, 0.4);
+        }
+        
+        .fixed-amount-badge {
+            background: #27ae60;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            display: inline-block;
+            margin: 15px 0;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(39, 174, 96, 0.3);
+        }
+        
+        .success-note {
+            background: rgba(39, 174, 96, 0.1);
+            padding: 12px 20px;
+            border-radius: 50px;
+            color: #27ae60;
+            font-weight: 700;
+            margin: 15px 0;
+            border: 1px solid #27ae60;
+        }
+        
+        .payment-note {
+            background: rgba(230, 126, 34, 0.1);
+            padding: 18px;
+            border-radius: 15px;
+            color: #e67e22;
+            font-weight: 600;
+            margin-top: 20px;
+            border: 1px solid #e67e22;
+        }
+
+        /* Toast Notification Styles */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+        
+        .toast-success {
+            border-left: 4px solid #27ae60;
+        }
+        
+        .toast-error {
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .toast-warning {
+            border-left: 4px solid #f39c12;
+        }
+        
+        .toast-info {
+            border-left: 4px solid #3498db;
+        }
+        
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+        
+        .toast-success .toast-icon {
+            color: #27ae60;
+        }
+        
+        .toast-error .toast-icon {
+            color: #e74c3c;
+        }
+        
+        .toast-warning .toast-icon {
+            color: #f39c12;
+        }
+        
+        .toast-info .toast-icon {
+            color: #3498db;
+        }
+        
+        .toast-content {
+            flex: 1;
+        }
+        
+        .toast-title {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .toast-message {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .toast-close {
+            cursor: pointer;
+            color: #999;
+            font-size: 1.2rem;
+        }
+        
+        .toast-close:hover {
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .qr-code-img {
+                width: 200px;
+                height: 200px;
+            }
+            
+            .amount-display {
+                font-size: 2.2rem;
+            }
+            
+            .upi-id-box {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="toast-notification">
+        <div class="toast-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Success</div>
+            <div class="toast-message" id="toastMessage">Action completed successfully!</div>
+        </div>
+        <div class="toast-close" onclick="hideToast()">
+            <i class="fas fa-times"></i>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="page-header">
+        <div class="container">
+            <h1 class="page-title">Checkout</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item"><a href="/cart/">Cart</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="checkout-container">
+        <div class="container">
+            <form action="/checkout/place-order" method="post" id="checkoutForm">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="checkout-card">
+                            <h3 class="checkout-title">Shipping Address</h3>
+
+                            <div th:if="${user != null}">
+                                <div class="address-option selected" id="savedOption" onclick="selectAddress('saved')">
+                                    <input type="radio" name="addressOption" id="savedAddress" value="saved" checked>
+                                    <strong>Use My Saved Address</strong>
+
+                                    <div class="saved-address-details">
+                                        <p><strong>Name:</strong> <span th:text="${user.name}">Menaga</span></p>
+                                        <p><strong>Address:</strong> <span th:text="${user.address}">Giriaaji apartment</span></p>
+                                        <p><strong>City:</strong> <span th:text="${user.city}">Thane</span></p>
+                                        <p><strong>State:</strong> <span th:text="${user.state}">Maharashtra</span></p>
+                                        <p><strong>Pincode:</strong> <span th:text="${user.pincode}">400612</span></p>
+                                        <p><strong>Mobile:</strong> <span th:text="${user.mobileNumber}">1234567890</span></p>
+                                    </div>
+                                </div>
+
+                                <div class="address-option" id="newOption" onclick="selectAddress('new')">
+                                    <input type="radio" name="addressOption" id="newAddress" value="new">
+                                    <strong>Use a Different Address</strong>
+
+                                    <div id="newAddressForm" class="new-address-form" style="display:none;">
+                                        <div class="mb-3">
+                                            <label>Recipient Name *</label>
+                                            <input type="text" class="form-control" id="newRecipientName" placeholder="Enter recipient name">
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label>Full Address *</label>
+                                            <input type="text" class="form-control" id="newFullAddress" placeholder="Street address, building, apartment">
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-4 mb-3">
+                                                <label>City *</label>
+                                                <input type="text" class="form-control" id="newCity">
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label>State *</label>
+                                                <input type="text" class="form-control" id="newState">
+                                            </div>
+                                            <div class="col-md-4 mb-3">
+                                                <label>Pincode *</label>
+                                                <input type="text" class="form-control" id="newPincode" maxlength="6">
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label>Mobile Number *</label>
+                                            <input type="tel" class="form-control" id="newMobile" maxlength="10">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <input type="hidden" name="shippingName" id="submitName" th:value="${user.name}">
+                                <input type="hidden" name="shippingAddress" id="submitAddress" th:value="${user.address}">
+                                <input type="hidden" name="shippingCity" id="submitCity" th:value="${user.city}">
+                                <input type="hidden" name="shippingState" id="submitState" th:value="${user.state}">
+                                <input type="hidden" name="shippingPincode" id="submitPincode" th:value="${user.pincode}">
+                                <input type="hidden" name="shippingMobile" id="submitMobile" th:value="${user.mobileNumber}">
+                                <input type="hidden" name="paymentMethod" id="selectedPaymentMethod" value="COD">
+                            </div>
+                        </div>
+
+                        <div class="checkout-card">
+                            <h3 class="checkout-title">Payment Method</h3>
+
+                            <div class="payment-method selected" onclick="selectPayment('COD')">
+                                <input type="radio" name="paymentOption" id="cod" value="COD" checked>
+                                <label><i class="fas fa-money-bill-wave me-2 text-success"></i><strong>Cash on Delivery (COD)</strong></label>
+                            </div>
+
+                            <div class="payment-method" onclick="selectPayment('UPI')">
+                                <input type="radio" name="paymentOption" id="upi" value="UPI">
+                                <label><i class="fas fa-mobile-alt me-2 text-info"></i><strong>UPI Payment</strong></label>
+                            </div>
+
+                            <div class="payment-method" onclick="selectPayment('PART')">
+                                <input type="radio" name="paymentOption" id="part" value="PART">
+                                <label><i class="fas fa-percent me-2 text-warning"></i><strong>Part Payment (30% Advance)</strong></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="checkout-card">
+                            <h3 class="checkout-title">Order Summary</h3>
+
+                            <div class="product-review-list">
+                                <div class="product-review-item" th:each="product : ${cartItems}">
+                                    <img th:src="'/images/' + ${product.imageName}" style="width:70px;height:70px;object-fit:cover;border-radius:5px;margin-right:15px;" alt="Product">
+                                    <div>
+                                        <div th:text="${product.title}"></div>
+                                        <div class="text-muted">Qty: <span th:text="${cartQuantities.get(product.id.toString())}"></span></div>
+                                        <div th:text="'₹' + ${#numbers.formatDecimal(product.price, 1, 2)}"></div>
+                                        <div th:if="${product.shippingCharge > 0}">
+                                            + ₹<span th:text="${#numbers.formatDecimal(product.shippingCharge, 1, 2)}"></span> shipping
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Subtotal:</span>
+                                <span th:text="'₹' + ${#numbers.formatDecimal(subtotal, 1, 2)}"></span>
+                            </div>
+
+                            <div class="summary-row">
+                                <span>Shipping:</span>
+                                <span th:text="'₹' + ${#numbers.formatDecimal(totalShipping, 1, 2)}"></span>
+                            </div>
+
+                            <div class="summary-row gst-row">
+                                <span>GST (18%):</span>
+                                <span th:text="'₹' + ${#numbers.formatDecimal(gst, 1, 2)}"></span>
+                            </div>
+
+                            <div class="summary-total">
+                                <span>Grand Total:</span>
+                                <span th:text="'₹' + ${#numbers.formatDecimal(grandTotal, 1, 2)}"></span>
+                            </div>
+
+                            <button type="button" class="btn-place-order" onclick="processPayment()">
+                                <i class="fas fa-lock me-2"></i>Place Order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- UPI QR Code Modal -->
+    <div class="modal fade qr-modal" id="upiQRModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-qrcode me-2"></i>
+                        Scan to Pay - Full Amount
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <th:block th:with="cleanAmount=${#strings.replace(#numbers.formatDecimal(grandTotal, 1, 2), ',', '')}">
+                        <th:block th:with="upiUrl='upi://pay?pa=menaganadar28@okicici&pn=FurnGallery&am=' + ${cleanAmount} + '&cu=INR'">
+                            <img th:src="@{'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + ${#uris.escapeQueryParam(upiUrl)}}" 
+                                 class="qr-code-img" alt="UPI QR Code">
+                            
+                            <div class="success-note">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Amount in QR: ₹<span th:text="${cleanAmount}"></span>
+                            </div>
+                        </th:block>
+                    </th:block>
+                    
+                    <div class="upi-id-box">
+                        <i class="fas fa-user"></i> menaganadar28@okicici
+                    </div>
+                    
+                    <div class="amount-display" th:text="'₹' + ${#numbers.formatDecimal(grandTotal, 1, 2)}">
+                        ₹10,620.00
+                    </div>
+                    
+                    <div class="payment-details">
+                        <p><strong>Total:</strong> ₹<span th:text="${#numbers.formatDecimal(grandTotal, 1, 2)}">10620.00</span></p>
+                        <p><strong>Payment:</strong> Full Payment via UPI</p>
+                    </div>
+                    
+                    <button type="button" class="btn-payment-confirm" onclick="confirmUPIPayment()">
+                        <i class="fas fa-check-circle me-2"></i>I've Completed Payment
+                    </button>
+                    <button type="button" class="btn-payment-cancel" data-bs-dismiss="modal">
+                        <i class="fas fa-times-circle me-2"></i>Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Part Payment QR Code Modal -->
+    <div class="modal fade qr-modal" id="partPaymentModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-percent me-2"></i>
+                        FurnGallery - Part Payment (30% Advance)
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Calculate advance amount (30% of grand total) -->
+                    <th:block th:with="advanceAmount=${grandTotal * 0.3}">
+                        <th:block th:with="cleanAdvance=${#strings.replace(#numbers.formatDecimal(advanceAmount, 1, 2), ',', '')}">
+                            <th:block th:with="advanceUpiUrl='upi://pay?pa=menaganadar28@okicici&pn=FurnGallery&am=' + ${cleanAdvance} + '&cu=INR'">
+                                <img th:src="@{'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=' + ${#uris.escapeQueryParam(advanceUpiUrl)}}" 
+                                     class="qr-code-img" alt="Advance Payment QR">
+                                
+                                <div class="success-note">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    QR: ₹<span th:text="${cleanAdvance}">3186.00</span>
+                                </div>
+                            </th:block>
+                        </th:block>
+                    </th:block>
+                    
+                    <div class="upi-id-box">
+                        <i class="fas fa-user"></i> menaganadar28@okicici
+                    </div>
+                    
+                    <div class="amount-display" th:text="'₹' + ${#numbers.formatDecimal(grandTotal * 0.3, 1, 2)}">
+                        ₹3,186.00
+                    </div>
+                    
+                    <div class="payment-details">
+                        <p><strong>Total Amount:</strong> ₹<span th:text="${#numbers.formatDecimal(grandTotal, 1, 2)}">10620.00</span></p>
+                        <p><strong>Advance (30%):</strong> ₹<span th:text="${#numbers.formatDecimal(grandTotal * 0.3, 1, 2)}">3186.00</span></p>
+                        <p><strong>Balance (70%):</strong> ₹<span th:text="${#numbers.formatDecimal(grandTotal * 0.7, 1, 2)}">7434.00</span></p>
+                    </div>
+                    
+                    <div class="payment-note">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Pay advance now, remaining ₹<span th:text="${#numbers.formatDecimal(grandTotal * 0.7, 1, 2)}">7434.00</span> on delivery
+                    </div>
+                    
+                    <button type="button" class="btn-payment-confirm" onclick="confirmPartPayment()">
+                        <i class="fas fa-check-circle me-2"></i>I've Paid Advance
+                    </button>
+                    <button type="button" class="btn-payment-cancel" data-bs-dismiss="modal">
+                        <i class="fas fa-times-circle me-2"></i>Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        const savedUserName = /*[[${user.name}]]*/ "Menaga";
+        const savedUserAddress = /*[[${user.address}]]*/ "Giriaaji apartment";
+        const savedUserCity = /*[[${user.city}]]*/ "Thane";
+        const savedUserState = /*[[${user.state}]]*/ "Maharashtra";
+        const savedUserPincode = /*[[${user.pincode}]]*/ "400612";
+        const savedUserMobile = /*[[${user.mobileNumber}]]*/ "1234567890";
+        const grandTotal = /*[[${grandTotal}]]*/ 10620.00;
+
+        // Toast notification functions
+        let toastTimeout;
+        
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = toast.querySelector('.toast-icon i');
+            
+            // Clear previous timeout
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+            
+            // Update toast content
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            // Update icon and class based on type
+            let iconClass = 'fas fa-check-circle';
+            let toastClass = 'toast-notification toast-success';
+            
+            if (type === 'error') {
+                iconClass = 'fas fa-exclamation-circle';
+                toastClass = 'toast-notification toast-error';
+            } else if (type === 'warning') {
+                iconClass = 'fas fa-exclamation-triangle';
+                toastClass = 'toast-notification toast-warning';
+            } else if (type === 'info') {
+                iconClass = 'fas fa-info-circle';
+                toastClass = 'toast-notification toast-info';
+            }
+            
+            toastIcon.className = iconClass;
+            toast.className = toastClass + ' show';
+            
+            // Auto hide after 3 seconds
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 3000);
+        }
+        
+        function hideToast() {
+            const toast = document.getElementById('toastNotification');
+            toast.classList.remove('show');
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+        }
+
+        function selectAddress(type) {
+            const savedOption = document.getElementById('savedOption');
+            const newOption = document.getElementById('newOption');
+            const newForm = document.getElementById('newAddressForm');
+            const savedRadio = document.getElementById('savedAddress');
+            const newRadio = document.getElementById('newAddress');
+
+            if (type === 'saved') {
+                savedRadio.checked = true;
+                newRadio.checked = false;
+                savedOption.classList.add('selected');
+                newOption.classList.remove('selected');
+                newForm.style.display = 'none';
+
+                document.getElementById('submitName').value = savedUserName;
+                document.getElementById('submitAddress').value = savedUserAddress;
+                document.getElementById('submitCity').value = savedUserCity;
+                document.getElementById('submitState').value = savedUserState;
+                document.getElementById('submitPincode').value = savedUserPincode;
+                document.getElementById('submitMobile').value = savedUserMobile;
+            } else {
+                newRadio.checked = true;
+                savedRadio.checked = false;
+                newOption.classList.add('selected');
+                savedOption.classList.remove('selected');
+                newForm.style.display = 'block';
+                updateNewAddressFields();
+            }
+        }
+
+        function updateNewAddressFields() {
+            document.getElementById('submitName').value =
+                document.getElementById('newRecipientName').value.trim() || savedUserName;
+
+            document.getElementById('submitAddress').value =
+                document.getElementById('newFullAddress').value.trim() || savedUserAddress;
+
+            document.getElementById('submitCity').value =
+                document.getElementById('newCity').value.trim() || savedUserCity;
+
+            document.getElementById('submitState').value =
+                document.getElementById('newState').value.trim() || savedUserState;
+
+            document.getElementById('submitPincode').value =
+                document.getElementById('newPincode').value.trim() || savedUserPincode;
+
+            document.getElementById('submitMobile').value =
+                document.getElementById('newMobile').value.trim() || savedUserMobile;
+        }
+
+        document.getElementById('newRecipientName').addEventListener('input', updateNewAddressFields);
+        document.getElementById('newFullAddress').addEventListener('input', updateNewAddressFields);
+        document.getElementById('newCity').addEventListener('input', updateNewAddressFields);
+        document.getElementById('newState').addEventListener('input', updateNewAddressFields);
+        document.getElementById('newPincode').addEventListener('input', updateNewAddressFields);
+        document.getElementById('newMobile').addEventListener('input', updateNewAddressFields);
+
+        function selectPayment(method) {
+            // Update radio buttons
+            document.getElementById('cod').checked = (method === 'COD');
+            document.getElementById('upi').checked = (method === 'UPI');
+            document.getElementById('part').checked = (method === 'PART');
+            
+            // Update selected payment method
+            document.getElementById('selectedPaymentMethod').value = method;
+            
+            // Update visual selection
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+            
+            if (method === 'COD') {
+                document.querySelectorAll('.payment-method')[0].classList.add('selected');
+            } else if (method === 'UPI') {
+                document.querySelectorAll('.payment-method')[1].classList.add('selected');
+                // Show UPI QR modal
+                new bootstrap.Modal(document.getElementById('upiQRModal')).show();
+            } else if (method === 'PART') {
+                document.querySelectorAll('.payment-method')[2].classList.add('selected');
+                // Show Part Payment modal
+                new bootstrap.Modal(document.getElementById('partPaymentModal')).show();
+            }
+        }
+
+        function processPayment() {
+            const paymentMethod = document.getElementById('selectedPaymentMethod').value;
+            
+            if (paymentMethod === 'COD') {
+                // Directly submit for COD
+                document.getElementById('checkoutForm').submit();
+            } else if (paymentMethod === 'UPI') {
+                // Show UPI QR modal
+                new bootstrap.Modal(document.getElementById('upiQRModal')).show();
+            } else if (paymentMethod === 'PART') {
+                // Show Part Payment modal
+                new bootstrap.Modal(document.getElementById('partPaymentModal')).show();
+            }
+        }
+
+        function confirmUPIPayment() {
+            // Replace confirm with toast confirmation
+            const toast = document.getElementById('toastNotification');
+            const originalTitle = document.getElementById('toastTitle').textContent;
+            const originalMessage = document.getElementById('toastMessage').textContent;
+            const originalIcon = toast.querySelector('.toast-icon i').className;
+            const originalClass = toast.className;
+            
+            // Show confirmation toast with buttons
+            document.getElementById('toastTitle').textContent = 'Confirm Payment';
+            document.getElementById('toastMessage').textContent = 'Have you completed the UPI payment of ₹' + grandTotal.toFixed(2) + '?';
+            toast.querySelector('.toast-icon i').className = 'fas fa-question-circle';
+            toast.className = 'toast-notification toast-warning show';
+            
+            // Create button container
+            const buttonContainer = document.createElement('div');
+            buttonContainer.id = 'confirmation-buttons';
+            buttonContainer.style.marginTop = '10px';
+            buttonContainer.style.display = 'flex';
+            buttonContainer.style.justifyContent = 'flex-end';
+            buttonContainer.style.gap = '10px';
+            
+            // Create confirm button
+            const confirmBtn = document.createElement('button');
+            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Yes';
+            confirmBtn.style.background = '#27ae60';
+            confirmBtn.style.color = 'white';
+            confirmBtn.style.border = 'none';
+            confirmBtn.style.padding = '5px 15px';
+            confirmBtn.style.borderRadius = '5px';
+            confirmBtn.style.cursor = 'pointer';
+            
+            // Create cancel button
+            const cancelBtn = document.createElement('button');
+            cancelBtn.innerHTML = '<i class="fas fa-times"></i> No';
+            cancelBtn.style.background = '#e74c3c';
+            cancelBtn.style.color = 'white';
+            cancelBtn.style.border = 'none';
+            cancelBtn.style.padding = '5px 15px';
+            cancelBtn.style.borderRadius = '5px';
+            cancelBtn.style.cursor = 'pointer';
+            
+            buttonContainer.appendChild(confirmBtn);
+            buttonContainer.appendChild(cancelBtn);
+            
+            const toastContent = toast.querySelector('.toast-content');
+            
+            // Remove any existing confirmation buttons
+            const existingContainer = document.getElementById('confirmation-buttons');
+            if (existingContainer) {
+                existingContainer.remove();
+            }
+            
+            toastContent.appendChild(buttonContainer);
+            
+            // Handle confirm
+            confirmBtn.onclick = function() {
+                // Restore original toast
+                document.getElementById('toastTitle').textContent = originalTitle;
+                document.getElementById('toastMessage').textContent = originalMessage;
+                toast.querySelector('.toast-icon i').className = originalIcon;
+                toast.className = originalClass;
+                buttonContainer.remove();
+                
+                // Submit the form
+                document.getElementById('checkoutForm').submit();
+            };
+            
+            // Handle cancel
+            cancelBtn.onclick = function() {
+                // Restore original toast
+                document.getElementById('toastTitle').textContent = originalTitle;
+                document.getElementById('toastMessage').textContent = originalMessage;
+                toast.querySelector('.toast-icon i').className = originalIcon;
+                toast.className = originalClass;
+                buttonContainer.remove();
+                hideToast();
+            };
+        }
+
+        function confirmPartPayment() {
+            const advanceAmount = grandTotal * 0.3;
+            
+            // Replace confirm with toast confirmation
+            const toast = document.getElementById('toastNotification');
+            const originalTitle = document.getElementById('toastTitle').textContent;
+            const originalMessage = document.getElementById('toastMessage').textContent;
+            const originalIcon = toast.querySelector('.toast-icon i').className;
+            const originalClass = toast.className;
+            
+            // Show confirmation toast with buttons
+            document.getElementById('toastTitle').textContent = 'Confirm Payment';
+            document.getElementById('toastMessage').textContent = 'Have you paid the advance amount of ₹' + advanceAmount.toFixed(2) + '?';
+            toast.querySelector('.toast-icon i').className = 'fas fa-question-circle';
+            toast.className = 'toast-notification toast-warning show';
+            
+            // Create button container
+            const buttonContainer = document.createElement('div');
+            buttonContainer.id = 'confirmation-buttons';
+            buttonContainer.style.marginTop = '10px';
+            buttonContainer.style.display = 'flex';
+            buttonContainer.style.justifyContent = 'flex-end';
+            buttonContainer.style.gap = '10px';
+            
+            // Create confirm button
+            const confirmBtn = document.createElement('button');
+            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Yes';
+            confirmBtn.style.background = '#27ae60';
+            confirmBtn.style.color = 'white';
+            confirmBtn.style.border = 'none';
+            confirmBtn.style.padding = '5px 15px';
+            confirmBtn.style.borderRadius = '5px';
+            confirmBtn.style.cursor = 'pointer';
+            
+            // Create cancel button
+            const cancelBtn = document.createElement('button');
+            cancelBtn.innerHTML = '<i class="fas fa-times"></i> No';
+            cancelBtn.style.background = '#e74c3c';
+            cancelBtn.style.color = 'white';
+            cancelBtn.style.border = 'none';
+            cancelBtn.style.padding = '5px 15px';
+            cancelBtn.style.borderRadius = '5px';
+            cancelBtn.style.cursor = 'pointer';
+            
+            buttonContainer.appendChild(confirmBtn);
+            buttonContainer.appendChild(cancelBtn);
+            
+            const toastContent = toast.querySelector('.toast-content');
+            
+            // Remove any existing confirmation buttons
+            const existingContainer = document.getElementById('confirmation-buttons');
+            if (existingContainer) {
+                existingContainer.remove();
+            }
+            
+            toastContent.appendChild(buttonContainer);
+            
+            // Handle confirm
+            confirmBtn.onclick = function() {
+                // Restore original toast
+                document.getElementById('toastTitle').textContent = originalTitle;
+                document.getElementById('toastMessage').textContent = originalMessage;
+                toast.querySelector('.toast-icon i').className = originalIcon;
+                toast.className = originalClass;
+                buttonContainer.remove();
+                
+                // Submit the form
+                document.getElementById('checkoutForm').submit();
+            };
+            
+            // Handle cancel
+            cancelBtn.onclick = function() {
+                // Restore original toast
+                document.getElementById('toastTitle').textContent = originalTitle;
+                document.getElementById('toastMessage').textContent = originalMessage;
+                toast.querySelector('.toast-icon i').className = originalIcon;
+                toast.className = originalClass;
+                buttonContainer.remove();
+                hideToast();
+            };
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            if (document.getElementById('newAddress').checked) {
+                updateNewAddressFields();
+
+                const name = document.getElementById('submitName').value.trim();
+                const fullAddress = document.getElementById('submitAddress').value.trim();
+                const city = document.getElementById('submitCity').value.trim();
+                const state = document.getElementById('submitState').value.trim();
+                const pincode = document.getElementById('submitPincode').value.trim();
+                const mobile = document.getElementById('submitMobile').value.trim();
+
+                if (!name || !fullAddress || !city || !state || !pincode || !mobile) {
+                    e.preventDefault();
+                    showToast('Validation Error', 'Please fill all fields for the different address.', 'error');
+                    return;
+                }
+
+                if (!/^\d{6}$/.test(pincode)) {
+                    e.preventDefault();
+                    showToast('Validation Error', 'Enter a valid 6-digit pincode.', 'error');
+                    return;
+                }
+
+                if (!/^\d{10}$/.test(mobile)) {
+                    e.preventDefault();
+                    showToast('Validation Error', 'Enter a valid 10-digit mobile number.', 'error');
+                    return;
+                }
+            }
+        });
+
+        // Make showToast globally available
+        window.showToast = showToast;
+        window.hideToast = hideToast;
+    </script>
+
+    <script src="/js/count-updater.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist - FurnGallery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #e67e22;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+        
+        .toast-success {
+            border-left: 4px solid #27ae60;
+        }
+        
+        .toast-error {
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .toast-warning {
+            border-left: 4px solid #f39c12;
+        }
+        
+        .toast-info {
+            border-left: 4px solid #3498db;
+        }
+        
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+        
+        .toast-success .toast-icon {
+            color: #27ae60;
+        }
+        
+        .toast-error .toast-icon {
+            color: #e74c3c;
+        }
+        
+        .toast-warning .toast-icon {
+            color: #f39c12;
+        }
+        
+        .toast-info .toast-icon {
+            color: #3498db;
+        }
+        
+        .toast-content {
+            flex: 1;
+        }
+        
+        .toast-title {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .toast-message {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .toast-close {
+            cursor: pointer;
+            color: #999;
+            font-size: 1.2rem;
+        }
+        
+        .toast-close:hover {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="toast-notification">
+        <div class="toast-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Success</div>
+            <div class="toast-message" id="toastMessage">Action completed successfully!</div>
+        </div>
+        <div class="toast-close" onclick="hideToast()">
+            <i class="fas fa-times"></i>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="wishlist-container">
+        <div class="wishlist-header">
+            <div>
+                <h1 class="wishlist-title">My Wishlist</h1>
+                <span class="wishlist-count" th:text="'Total items: ' + ${totalItems}">Total items: 0</span>
+            </div>
+            
+            <form th:action="@{/wishlist/clear}" method="post" th:if="${totalItems > 0}" 
+                  onsubmit="return confirmClearWishlist(event);">
+                <button type="submit" class="btn-clear-wishlist">
+                    <i class="fas fa-trash me-2"></i>Clear Wishlist
+                </button>
+            </form>
+        </div>
+
+        <!-- Wishlist Items Grid -->
+        <div th:if="${totalItems > 0}" class="wishlist-grid">
+            <div class="wishlist-card" th:each="item : ${wishlistItems}" th:data-wishlist-id="${item.id}">
+                <form th:action="@{'/wishlist/remove/' + ${item.id}}" method="post" 
+                      onsubmit="return confirmRemoveItem(event, this);">
+                    <button type="submit" class="wishlist-remove" title="Remove from wishlist">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </form>
+
+                <div class="product-badge-out-of-stock"
+                     th:if="${item.product.stock <= 0 or !item.product.isActive}">
+                    Out of Stock
+                </div>
+                
+                <div class="wishlist-image">
+                    <img th:src="'/images/' + ${item.product.imageName}" 
+                         th:alt="${item.product.title}">
+                </div>
+                
+                <div class="wishlist-info">
+                    <h3 class="wishlist-product-title" th:text="${item.product.title}">Product Title</h3>
+                    <p class="wishlist-product-category" th:text="${item.product.category}">Category</p>
+                    <p class="wishlist-product-price" th:text="'₹' + ${item.product.price}">₹99.99</p>
+                    
+                    <div class="wishlist-actions">
+                        <button type="button" class="btn-move-to-cart" 
+                                th:attr="data-product-id=${item.product.id}, data-wishlist-id=${item.id}"
+                                onclick="moveToCart(this)"
+                                th:unless="${item.product.stock <= 0 or !item.product.isActive}">
+                            <span class="btn-text"><i class="fas fa-shopping-cart me-2"></i>Move to Cart</span>
+                            <span class="loading-spinner" style="display: none;"></span>
+                        </button>
+                        
+                        <button type="button" class="btn-move-to-cart disabled" 
+                                th:if="${item.product.stock <= 0 or !item.product.isActive}" disabled>
+                            <i class="fas fa-shopping-cart me-2"></i>Out of Stock
+                        </button>
+                        
+                        <a th:href="@{'/product/' + ${item.product.id}}" class="btn-view-product">
+                            <i class="fas fa-eye me-2"></i>View
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty Wishlist -->
+        <div th:if="${totalItems == 0}" class="empty-wishlist">
+            <i class="far fa-heart"></i>
+            <h3>Your wishlist is empty</h3>
+            <p>Save your favorite items to revisit them later!</p>
+            <a href="/products" class="btn-shop-now">
+                <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+            </a>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container" th:if="${totalPages > 1}">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/wishlist/?pageNo=' + (${currentPage} - 1)}">Previous</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages-1)}" 
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:href="@{'/wishlist/?pageNo=' + ${i}}" th:text="${i+1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage == totalPages-1} ? 'disabled'">
+                    <a class="page-link" th:href="@{'/wishlist/?pageNo=' + (${currentPage} + 1)}">Next</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    
+    <script src="/js/count-updater.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script th:inline="javascript">
+        let toastTimeout;
+        let confirmationActive = false; // Flag to prevent multiple confirmations
+        
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = toast.querySelector('.toast-icon i');
+            
+            // Clear previous timeout
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+            
+            // Update toast content
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            // Update icon and class based on type
+            let iconClass = 'fas fa-check-circle';
+            let toastClass = 'toast-notification toast-success';
+            
+            if (type === 'error' || type === false) {
+                iconClass = 'fas fa-exclamation-circle';
+                toastClass = 'toast-notification toast-error';
+            } else if (type === 'warning') {
+                iconClass = 'fas fa-exclamation-triangle';
+                toastClass = 'toast-notification toast-warning';
+            } else if (type === 'info') {
+                iconClass = 'fas fa-info-circle';
+                toastClass = 'toast-notification toast-info';
+            }
+            
+            toastIcon.className = iconClass;
+            toast.className = toastClass + ' show';
+            
+            // Auto hide after 3 seconds
+            toastTimeout = setTimeout(() => {
+                hideToast();
+            }, 3000);
+        }
+        
+        function hideToast() {
+            const toast = document.getElementById('toastNotification');
+            toast.classList.remove('show');
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+            // Reset confirmation flag when toast is hidden
+            confirmationActive = false;
+        }
+        
+        function confirmRemoveItem(event, form) {
+            event.preventDefault();
+            
+            // Prevent multiple confirmations
+            if (confirmationActive) return false;
+            confirmationActive = true;
+            
+            const toast = document.getElementById('toastNotification');
+            
+            // Store original values
+            const originalData = {
+                title: document.getElementById('toastTitle').textContent,
+                message: document.getElementById('toastMessage').textContent,
+                icon: toast.querySelector('.toast-icon i').className,
+                toastClass: toast.className
+            };
+            
+            // Remove any existing button container
+            const existingContainer = document.getElementById('confirmation-buttons');
+            if (existingContainer) {
+                existingContainer.remove();
+            }
+            
+            // Custom confirmation toast
+            document.getElementById('toastTitle').textContent = 'Confirm';
+            document.getElementById('toastMessage').textContent = 'Remove this item from wishlist?';
+            toast.querySelector('.toast-icon i').className = 'fas fa-question-circle';
+            toast.className = 'toast-notification toast-warning show';
+            
+            // Create button container with ID
+            const buttonContainer = document.createElement('div');
+            buttonContainer.id = 'confirmation-buttons';
+            buttonContainer.style.marginTop = '10px';
+            buttonContainer.style.display = 'flex';
+            buttonContainer.style.justifyContent = 'flex-end';
+            buttonContainer.style.gap = '10px';
+            
+            // Create confirm button
+            const confirmBtn = document.createElement('button');
+            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Yes';
+            confirmBtn.style.background = '#e74c3c';
+            confirmBtn.style.color = 'white';
+            confirmBtn.style.border = 'none';
+            confirmBtn.style.padding = '5px 15px';
+            confirmBtn.style.borderRadius = '5px';
+            confirmBtn.style.cursor = 'pointer';
+            
+            // Create cancel button
+            const cancelBtn = document.createElement('button');
+            cancelBtn.innerHTML = '<i class="fas fa-times"></i> No';
+            cancelBtn.style.background = '#95a5a6';
+            cancelBtn.style.color = 'white';
+            cancelBtn.style.border = 'none';
+            cancelBtn.style.padding = '5px 15px';
+            cancelBtn.style.borderRadius = '5px';
+            cancelBtn.style.cursor = 'pointer';
+            
+            buttonContainer.appendChild(confirmBtn);
+            buttonContainer.appendChild(cancelBtn);
+            
+            const toastContent = toast.querySelector('.toast-content');
+            toastContent.appendChild(buttonContainer);
+            
+            // Handle confirm
+            confirmBtn.onclick = function() {
+                // Restore original toast
+                document.getElementById('toastTitle').textContent = originalData.title;
+                document.getElementById('toastMessage').textContent = originalData.message;
+                toast.querySelector('.toast-icon i').className = originalData.icon;
+                toast.className = originalData.toastClass;
+                buttonContainer.remove();
+                confirmationActive = false;
+                
+                // Submit the form
+                form.submit();
+            };
+            
+            // Handle cancel
+            cancelBtn.onclick = function() {
+                // Restore original toast
+                document.getElementById('toastTitle').textContent = originalData.title;
+                document.getElementById('toastMessage').textContent = originalData.message;
+                toast.querySelector('.toast-icon i').className = originalData.icon;
+                toast.className = originalData.toastClass;
+                buttonContainer.remove();
+                confirmationActive = false;
+                hideToast();
+            };
+            
+            return false;
+        }
+        
+        function confirmClearWishlist(event) {
+            event.preventDefault();
+            
+            // Prevent multiple confirmations
+            if (confirmationActive) return false;
+            confirmationActive = true;
+            
+            const form = event.target;
+            const toast = document.getElementById('toastNotification');
+            
+            // Store original values
+            const originalData = {
+                title: document.getElementById('toastTitle').textContent,
+                message: document.getElementById('toastMessage').textContent,
+                icon: toast.querySelector('.toast-icon i').className,
+                toastClass: toast.className
+            };
+            
+            // Remove any existing button container
+            const existingContainer = document.getElementById('confirmation-buttons');
+            if (existingContainer) {
+                existingContainer.remove();
+            }
+            
+            // Custom confirmation toast
+            document.getElementById('toastTitle').textContent = 'Confirm';
+            document.getElementById('toastMessage').textContent = 'Clear your entire wishlist?';
+            toast.querySelector('.toast-icon i').className = 'fas fa-exclamation-triangle';
+            toast.className = 'toast-notification toast-warning show';
+            
+            // Create button container
+            const buttonContainer = document.createElement('div');
+            buttonContainer.id = 'confirmation-buttons';
+            buttonContainer.style.marginTop = '10px';
+            buttonContainer.style.display = 'flex';
+            buttonContainer.style.justifyContent = 'flex-end';
+            buttonContainer.style.gap = '10px';
+            
+            const confirmBtn = document.createElement('button');
+            confirmBtn.innerHTML = '<i class="fas fa-check"></i> Yes, Clear';
+            confirmBtn.style.background = '#e74c3c';
+            confirmBtn.style.color = 'white';
+            confirmBtn.style.border = 'none';
+            confirmBtn.style.padding = '5px 15px';
+            confirmBtn.style.borderRadius = '5px';
+            confirmBtn.style.cursor = 'pointer';
+            
+            const cancelBtn = document.createElement('button');
+            cancelBtn.innerHTML = '<i class="fas fa-times"></i> Cancel';
+            cancelBtn.style.background = '#95a5a6';
+            cancelBtn.style.color = 'white';
+            cancelBtn.style.border = 'none';
+            cancelBtn.style.padding = '5px 15px';
+            cancelBtn.style.borderRadius = '5px';
+            cancelBtn.style.cursor = 'pointer';
+            
+            buttonContainer.appendChild(confirmBtn);
+            buttonContainer.appendChild(cancelBtn);
+            
+            const toastContent = toast.querySelector('.toast-content');
+            toastContent.appendChild(buttonContainer);
+            
+            confirmBtn.onclick = function() {
+                // Restore original toast
+                document.getElementById('toastTitle').textContent = originalData.title;
+                document.getElementById('toastMessage').textContent = originalData.message;
+                toast.querySelector('.toast-icon i').className = originalData.icon;
+                toast.className = originalData.toastClass;
+                buttonContainer.remove();
+                confirmationActive = false;
+                
+                // Submit the form
+                form.submit();
+            };
+            
+            cancelBtn.onclick = function() {
+                // Restore original toast
+                document.getElementById('toastTitle').textContent = originalData.title;
+                document.getElementById('toastMessage').textContent = originalData.message;
+                toast.querySelector('.toast-icon i').className = originalData.icon;
+                toast.className = originalData.toastClass;
+                buttonContainer.remove();
+                confirmationActive = false;
+                hideToast();
+            };
+            
+            return false;
+        }
+        
+        function moveToCart(button) {
+            const productId = button.getAttribute('data-product-id');
+            const wishlistId = button.getAttribute('data-wishlist-id');
+            const cardElement = button.closest('.wishlist-card');
+            const btnText = button.querySelector('.btn-text');
+            const spinner = button.querySelector('.loading-spinner');
+            
+            // Show loading state
+            button.disabled = true;
+            if (btnText) btnText.style.display = 'none';
+            if (spinner) spinner.style.display = 'inline-block';
+            
+            // Make AJAX request to add to cart
+            fetch('/cart/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'productId=' + encodeURIComponent(productId) + '&quantity=1'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Remove from wishlist after successfully adding to cart
+                    return fetch('/wishlist/remove/' + wishlistId, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        }
+                    })
+                    .then(removeResponse => {
+                        if (!removeResponse.ok) {
+                            throw new Error('Failed to remove from wishlist');
+                        }
+                        
+                        // Update UI
+                        cardElement.remove();
+                        
+                        // Update wishlist count
+                        const countElement = document.querySelector('.wishlist-count');
+                        if (countElement) {
+                            const currentCount = parseInt(countElement.textContent.replace(/\D/g, '')) || 0;
+                            const newCount = currentCount - 1;
+                            countElement.textContent = 'Total items: ' + newCount;
+                            
+                            // If wishlist becomes empty, show empty state
+                            if (newCount === 0) {
+                                location.reload(); // Reload to show empty state
+                            }
+                        }
+                        
+                        // Update cart count in navbar
+                        if (typeof updateCartCount === 'function') {
+                            updateCartCount();
+                        } else {
+                            // Trigger custom event for cart count update
+                            document.dispatchEvent(new CustomEvent('cartUpdated'));
+                        }
+                        
+                        showToast('Success!', 'Item moved to cart successfully!', 'success');
+                    });
+                } else {
+                    throw new Error(data.message || 'Failed to add to cart');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Error!', error.message || 'Failed to move item to cart. Please try again.', 'error');
+                
+                // Reset button state
+                button.disabled = false;
+                if (btnText) btnText.style.display = 'inline';
+                if (spinner) spinner.style.display = 'none';
+            });
+        }
+        
+        // Update cart count function if not exists
+        if (typeof updateCartCount !== 'function') {
+            window.updateCartCount = function() {
+                fetch('/cart/count')
+                    .then(response => response.json())
+                    .then(data => {
+                        const cartCountElements = document.querySelectorAll('.cart-count');
+                        cartCountElements.forEach(el => {
+                            el.textContent = data.count;
+                            if (data.count > 0) {
+                                el.style.display = 'flex';
+                            } else {
+                                el.style.display = 'none';
+                            }
+                        });
+                    })
+                    .catch(error => console.error('Error updating cart count:', error));
+            };
+        }
+        
+        // Listen for cart updates
+        document.addEventListener('cartUpdated', function() {
+            if (typeof updateCartCount === 'function') {
+                updateCartCount();
+            }
+        });
+        
+        // Make showToast globally available
+        window.showToast = showToast;
+        window.hideToast = hideToast;
+    </script>
+</body>
+</html>

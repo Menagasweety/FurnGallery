@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reviews - FurnGallery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e67e22;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #f8f9fa;
+            --dark: #2b2d42;
+            --border: #e9ecef;
+        }
+
+        body {
+            background: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            justify-content: center;
+        }
+
+        .breadcrumb-item a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+        }
+
+        .breadcrumb-item a:hover {
+            color: white;
+        }
+
+        .breadcrumb-item.active {
+            color: white;
+        }
+
+        /* Profile Sidebar */
+        .profile-sidebar {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 100px;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar i {
+            font-size: 5rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        .profile-sidebar h4 {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1.3rem;
+        }
+
+        .profile-sidebar p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .profile-menu {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0 0;
+            text-align: left;
+        }
+
+        .profile-menu li {
+            margin-bottom: 8px;
+        }
+
+        .profile-menu li a {
+            display: block;
+            padding: 12px 20px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .profile-menu li a i {
+            width: 25px;
+            color: var(--secondary);
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        .profile-menu li a:hover {
+            background: #fff9f5;
+            color: var(--secondary);
+            padding-left: 25px;
+        }
+
+        .profile-menu li a.active {
+            background: linear-gradient(135deg, var(--secondary), #d35400);
+            color: white;
+        }
+
+        .profile-menu li a.active i {
+            color: white;
+        }
+
+        /* Profile Content */
+        .profile-content {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .profile-content h3 {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--secondary);
+            font-size: 1.5rem;
+        }
+
+        .profile-content h3 i {
+            color: var(--secondary);
+            margin-right: 10px;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: none;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-danger {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+
+        /* Review Cards */
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .review-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .review-card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-color: var(--secondary);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .product-info {
+            display: flex;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-details {
+            flex: 1;
+        }
+
+        .product-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+            text-decoration: none;
+        }
+
+        .product-name:hover {
+            color: var(--secondary);
+        }
+
+        .product-category {
+            font-size: 0.85rem;
+            color: #777;
+            margin-bottom: 8px;
+        }
+
+        .review-rating {
+            color: #f39c12;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .review-date {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-edit-review, .btn-delete-review {
+            background: none;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-edit-review {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .btn-edit-review:hover {
+            background: #bbdef5;
+        }
+
+        .btn-delete-review {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .btn-delete-review:hover {
+            background: #ffcdd2;
+        }
+
+        .review-comment {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* Edit Review Form */
+        .edit-review-form {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .rating-input {
+            margin-bottom: 15px;
+        }
+
+        .rating-input label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .star-rating {
+            display: inline-flex;
+            flex-direction: row-reverse;
+            gap: 5px;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+            margin: 0;
+        }
+
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            color: #f39c12;
+        }
+
+        .btn-update-review {
+            background: linear-gradient(135deg, var(--secondary), #d35400);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .btn-cancel-edit {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), #d35400);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 126, 34, 0.3);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2rem;
+            }
+            
+            .profile-sidebar {
+                position: static;
+                margin-bottom: 30px;
+            }
+            
+            .profile-content {
+                padding: 25px;
+            }
+            
+            .product-info {
+                flex-direction: column;
+            }
+            
+            .product-image {
+                width: 100%;
+                height: auto;
+                max-width: 150px;
+            }
+            
+            .review-header {
+                flex-direction: column;
+            }
+            
+            .review-actions {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="page-header">
+        <div class="container">
+            <h1><i class="fas fa-star me-3"></i>My Reviews</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item"><a href="/user/profile">Profile</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">My Reviews</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container mt-4 mb-5">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <h4 th:text="${session.user.name}">User Name</h4>
+                    <p th:text="${session.user.email}">user@example.com</p>
+                    <hr>
+                    <ul class="profile-menu">
+                        <li><a href="/user/profile"><i class="fas fa-id-card"></i> Profile</a></li>
+                        <li><a href="/user/change-password"><i class="fas fa-key"></i> Change Password</a></li>
+                        <li><a href="/order/history"><i class="fas fa-history"></i> My Orders</a></li>
+                        <li><a href="/cart/"><i class="fas fa-shopping-cart"></i> My Cart</a></li>
+                        <li><a href="/wishlist/"><i class="fas fa-heart"></i> My Wishlist</a></li>
+                        <li><a href="/reviews/user" class="active"><i class="fas fa-star"></i> My Reviews</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="col-md-9">
+                <div class="profile-content">
+                    <h3><i class="fas fa-star"></i>My Reviews</h3>
+                    
+                    <div th:if="${session.succMsg != null}" class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i> <span th:text="${session.succMsg}"></span>
+                    </div>
+                    <div th:if="${session.errorMsg != null}" class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${session.errorMsg}"></span>
+                    </div>
+                    
+                    <div th:if="${reviews != null and !reviews.isEmpty()}" class="review-list">
+                        <div class="review-card" th:each="review : ${reviews}">
+                            <div class="review-header">
+                                <div class="product-info">
+                                    <div class="product-image">
+                                        <img th:src="'/images/' + ${review.product.imageName}" 
+                                             th:alt="${review.product.title}">
+                                    </div>
+                                    <div class="product-details">
+                                        <a th:href="@{'/product/' + ${review.product.id}}" 
+                                           class="product-name" 
+                                           target="_blank"
+                                           th:text="${review.product.title}">Product Title</a>
+                                        <div class="product-category" th:text="${review.product.category}">Category</div>
+                                        <div class="review-rating">
+                                            <i th:each="i : ${#numbers.sequence(1, review.rating)}" class="fas fa-star"></i>
+                                            <i th:each="i : ${#numbers.sequence(review.rating + 1, 5)}" class="far fa-star"></i>
+                                            <span class="ms-2" th:text="'(' + ${review.rating} + '/5)'"></span>
+                                        </div>
+                                        <div class="review-date" th:text="${#temporals.format(review.createdAt, 'dd MMM yyyy')}">
+                                            01 Jan 2026
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="review-actions">
+                                    <button class="btn-edit-review" th:onclick="'showEditForm(' + ${review.id} + ')'">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <form th:action="@{'/reviews/delete/' + ${review.id}}" method="post" 
+                                          onsubmit="return confirm('Are you sure you want to delete this review?')"
+                                          style="display: inline;">
+                                        <button type="submit" class="btn-delete-review">
+                                            <i class="fas fa-trash-alt"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            
+                            <div class="review-comment" th:text="${review.comment}">
+                                This is a great product! Highly recommended.
+                            </div>
+                            
+                            <!-- Edit Review Form (hidden initially) -->
+                            <div th:id="'edit-review-form-' + ${review.id}" class="edit-review-form" style="display: none;">
+                                <form th:action="@{'/reviews/update/' + ${review.id}}" method="post">
+                                    <div class="rating-input">
+                                        <label>Update Rating:</label>
+                                        <div class="star-rating">
+                                            <input type="radio" name="rating" value="5" th:id="'edit-star5-' + ${review.id}" th:checked="${review.rating == 5}">
+                                            <label th:for="'edit-star5-' + ${review.id}">★</label>
+                                            
+                                            <input type="radio" name="rating" value="4" th:id="'edit-star4-' + ${review.id}" th:checked="${review.rating == 4}">
+                                            <label th:for="'edit-star4-' + ${review.id}">★</label>
+                                            
+                                            <input type="radio" name="rating" value="3" th:id="'edit-star3-' + ${review.id}" th:checked="${review.rating == 3}">
+                                            <label th:for="'edit-star3-' + ${review.id}">★</label>
+                                            
+                                            <input type="radio" name="rating" value="2" th:id="'edit-star2-' + ${review.id}" th:checked="${review.rating == 2}">
+                                            <label th:for="'edit-star2-' + ${review.id}">★</label>
+                                            
+                                            <input type="radio" name="rating" value="1" th:id="'edit-star1-' + ${review.id}" th:checked="${review.rating == 1}">
+                                            <label th:for="'edit-star1-' + ${review.id}">★</label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <textarea name="comment" class="form-control" rows="3" 
+                                                  th:text="${review.comment}" required></textarea>
+                                    </div>
+                                    <div>
+                                        <button type="submit" class="btn-update-review">
+                                            <i class="fas fa-save"></i> Update Review
+                                        </button>
+                                        <button type="button" class="btn-cancel-edit" 
+                                                th:onclick="'hideEditForm(' + ${review.id} + ')'">
+                                            Cancel
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${reviews == null or reviews.isEmpty()}" class="empty-state">
+                        <i class="fas fa-star-of-life"></i>
+                        <h4>No Reviews Yet</h4>
+                        <p>You haven't written any reviews yet.</p>
+                        <a href="/products" class="btn-primary">
+                            <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="/js/count-updater.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function showEditForm(reviewId) {
+            const form = document.getElementById('edit-review-form-' + reviewId);
+            if (form) {
+                form.style.display = 'block';
+            }
+        }
+        
+        function hideEditForm(reviewId) {
+            const form = document.getElementById('edit-review-form-' + reviewId);
+            if (form) {
+                form.style.display = 'none';
+            }
+        }
+        
+        // Clear session messages after display
+        <th:block th:if="${session.succMsg != null or session.errorMsg != null}">
+            setTimeout(function() {
+                fetch('/admin/clear-messages', {method: 'POST'});
+            }, 100);
+        </th:block>
+    </script>
+</body>
+</html>

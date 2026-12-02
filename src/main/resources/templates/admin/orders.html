@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - Admin - FurnGallery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --card-bg: #ffffff;
+            --dark: #1f2d3d;
+            --muted: #7b8794;
+            --line: #e8edf3;
+            --orange: #e67e22;
+            --blue: #3498db;
+            --green: #27ae60;
+            --purple: #9b59b6;
+            --red: #e74c3c;
+            --yellow: #f39c12;
+            --shadow-soft: 0 10px 30px rgba(31, 45, 61, 0.08);
+            --shadow-hover: 0 16px 38px rgba(31, 45, 61, 0.12);
+        }
+
+        body {
+            background: var(--bg);
+        }
+
+        .admin-shell {
+            padding: 26px;
+        }
+
+        /* Hero Section */
+        .page-hero {
+            background: 
+                radial-gradient(circle at top right, rgba(255,255,255,0.18), transparent 30%),
+                linear-gradient(135deg, #1f2d3d 0%, #243b55 48%, #0f2027 100%);
+            border-radius: 24px;
+            padding: 28px 30px;
+            color: #fff;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-hero::after {
+            content: "";
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title-wrap h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-title-wrap p {
+            margin: 10px 0 0;
+            color: rgba(255,255,255,0.82);
+            font-size: 1rem;
+        }
+
+        .hero-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 12px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-admin i {
+            font-size: 1.15rem;
+        }
+
+        /* Filter Card */
+        .filter-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--line);
+        }
+
+        .filter-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-header i {
+            color: var(--orange);
+            font-size: 1.2rem;
+        }
+
+        .filter-header h4 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-col {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 12px;
+        }
+
+        .filter-label i {
+            color: var(--orange);
+            margin-right: 6px;
+        }
+
+        .status-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status-pill {
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            background: #f8fafc;
+            color: var(--dark);
+            border: 1px solid var(--line);
+        }
+
+        .status-pill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .status-pill.pending { background: #fff3cd; color: #856404; border-color: #ffeeba; }
+        .status-pill.confirmed { background: #cce5ff; color: #004085; border-color: #b8daff; }
+        .status-pill.shipped { background: #d1ecf1; color: #0c5460; border-color: #bee5eb; }
+        .status-pill.delivered { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+        .status-pill.cancelled { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+
+        .status-pill.active {
+            border: 2px solid var(--orange);
+            font-weight: 700;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid var(--line);
+            border-radius: 999px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            background: white;
+        }
+
+        .search-input:focus {
+            border-color: var(--orange);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.1);
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, var(--orange), #d35400);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 999px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(230, 126, 34, 0.4);
+        }
+
+        .btn-clear {
+            background: white;
+            color: var(--dark);
+            border: 2px solid var(--line);
+            padding: 14px 28px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear:hover {
+            background: #f8fafc;
+            border-color: #ced4da;
+        }
+
+        /* Search Info */
+        .search-info {
+            background: linear-gradient(135deg, #e7f3ff, #d4e6ff);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            border-left: 6px solid var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-info i {
+            color: var(--blue);
+            font-size: 1.3rem;
+        }
+
+        .search-info .badge {
+            background: var(--blue);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--line);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--line);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-header h3 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-header h3 i {
+            color: var(--orange);
+        }
+
+        .result-count {
+            background: linear-gradient(135deg, var(--orange), #d35400);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .last-updated {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .last-updated i {
+            color: var(--orange);
+        }
+
+        /* Table Styles */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 16px;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            min-width: 1200px;
+        }
+
+        .orders-table th {
+            background: #f8fafc;
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--dark);
+            border-bottom: 2px solid var(--line);
+            white-space: nowrap;
+        }
+
+        .orders-table th i {
+            color: var(--orange);
+            margin-right: 6px;
+            font-size: 0.9rem;
+        }
+
+        .orders-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+        }
+
+        .orders-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .orders-table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .serial-number {
+            font-weight: 700;
+            color: var(--dark);
+            background: #f0f3f8;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .order-id {
+            font-weight: 700;
+            color: var(--orange);
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .cancelled-badge {
+            background: #6c757d;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .customer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .customer-email {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .date-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .date-day {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .date-time {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .item-badge {
+            background: var(--orange);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .amount-cell {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* Payment Badges */
+        .payment-badge {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .payment-paid {
+            background: rgba(39, 174, 96, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+
+        .payment-pending {
+            background: rgba(255, 193, 7, 0.12);
+            color: #856404;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .payment-refunded {
+            background: rgba(52, 152, 219, 0.12);
+            color: var(--blue);
+            border: 1px solid rgba(52, 152, 219, 0.3);
+        }
+
+        .payment-cancelled {
+            background: rgba(231, 76, 60, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .payment-advance {
+            background: rgba(155, 89, 182, 0.12);
+            color: var(--purple);
+            border: 1px solid rgba(155, 89, 182, 0.3);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-pending { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .status-confirmed { background: #cce5ff; color: #004085; border: 1px solid #b8daff; }
+        .status-shipped { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .status-delivered { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status-cancelled { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* Action Buttons */
+        .action-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-4px) scale(1.05);
+            color: white;
+        }
+
+        .btn-view {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(145deg, #27ae60, #219a52);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-ship {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-deliver {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn-status-text {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-status-text:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .completed-badge {
+            background: rgba(39, 174, 96, 0.12);
+            color: var(--green);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+
+        .cancelled-message {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #f8fafc;
+            border-left: 4px solid;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: var(--dark);
+        }
+
+        .cancelled-message.user {
+            border-left-color: var(--red);
+        }
+
+        .cancelled-message.admin {
+            border-left-color: #6c757d;
+        }
+
+        .cancelled-message i {
+            font-size: 0.9rem;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--line);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--dark);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 4px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            background: #f8fafc;
+            border-radius: 20px;
+            border: 2px dashed var(--line);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #cbd5e0;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h4 {
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .admin-shell {
+                padding: 20px;
+            }
+
+            .filter-row {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .filter-col {
+                width: 100%;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .btn-search, .btn-clear {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title-wrap h1 {
+                font-size: 1.8rem;
+            }
+
+            .page-hero {
+                padding: 22px 18px;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .last-updated {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <div th:replace="~{fragments/admin-sidebar :: admin-sidebar}"></div>
+
+        <div class="admin-main">
+            <div class="admin-shell">
+                <!-- Hero Section -->
+                <div class="page-hero">
+                    <div class="hero-top">
+                        <div class="hero-title-wrap">
+                            <h1><i class="fas fa-shopping-bag me-3"></i>Orders</h1>
+                            <p>Track, manage, and update customer orders.</p>
+                        </div>
+                        <div class="hero-admin">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Admin</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Card -->
+                <div class="filter-card">
+                    <div class="filter-header">
+                        <i class="fas fa-filter"></i>
+                        <h4>Filter Orders</h4>
+                    </div>
+
+                    <div class="filter-row">
+                        <!-- Status Filter -->
+                        <div class="filter-col">
+                            <div class="filter-label">
+                                <i class="fas fa-tag"></i> Status
+                            </div>
+                            <div class="status-pills">
+                                <a href="/admin/orders" class="status-pill" 
+                                   th:classappend="${filterStatus == null and searchQuery == null} ? 'active'">All</a>
+                                <a href="/admin/orders?status=PENDING" class="status-pill pending" 
+                                   th:classappend="${filterStatus == 'PENDING'} ? 'active'">Pending</a>
+                                <a href="/admin/orders?status=CONFIRMED" class="status-pill confirmed" 
+                                   th:classappend="${filterStatus == 'CONFIRMED'} ? 'active'">Confirmed</a>
+                                <a href="/admin/orders?status=SHIPPED" class="status-pill shipped" 
+                                   th:classappend="${filterStatus == 'SHIPPED'} ? 'active'">Shipped</a>
+                                <a href="/admin/orders?status=DELIVERED" class="status-pill delivered" 
+                                   th:classappend="${filterStatus == 'DELIVERED'} ? 'active'">Delivered</a>
+                                <a href="/admin/orders?status=CANCELLED" class="status-pill cancelled" 
+                                   th:classappend="${filterStatus == 'CANCELLED'} ? 'active'">Cancelled</a>
+                            </div>
+                        </div>
+
+                        <!-- Search Box -->
+                        <div class="filter-col">
+                            <div class="filter-label">
+                                <i class="fas fa-search"></i> Search
+                            </div>
+                            <form action="/admin/orders/search" method="get" class="search-box">
+                                <input type="text" name="query" class="search-input" 
+                                       placeholder="Order ID or Customer name..." 
+                                       th:value="${searchQuery}">
+                                <button type="submit" class="btn-search">
+                                    <i class="fas fa-search"></i> Search
+                                </button>
+                                <a href="/admin/orders" class="btn-clear">
+                                    <i class="fas fa-times-circle"></i> Clear
+                                </a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Info -->
+                <div class="search-info" th:if="${searchQuery != null and !searchQuery.isEmpty()}">
+                    <i class="fas fa-search"></i>
+                    <span>
+                        Search results for: "<strong th:text="${searchQuery}"></strong>"
+                        <span class="badge" th:text="${#lists.size(orders)} + ' found'"></span>
+                    </span>
+                </div>
+
+                <!-- Table Card -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>
+                            <i class="fas fa-list"></i>
+                            Orders List
+                            <span class="result-count" th:text="${#lists.size(orders)}">0</span>
+                        </h3>
+                        <span class="last-updated">
+                            <i class="far fa-clock"></i>
+                            Updated just now
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="orders-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-hashtag"></i> #</th>
+                                    <th><i class="fas fa-id-card"></i> Order ID</th>
+                                    <th><i class="fas fa-user"></i> Customer</th>
+                                    <th><i class="fas fa-calendar"></i> Date</th>
+                                    <th><i class="fas fa-box"></i> Items</th>
+                                    <th><i class="fas fa-rupee-sign"></i> Total</th>
+                                    <th><i class="fas fa-credit-card"></i> Payment</th>
+                                    <th><i class="fas fa-truck"></i> Status</th>
+                                    <th><i class="fas fa-cog"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="order, iterStat : ${orders}" th:if="${not #lists.isEmpty(orders)}">
+                                    <!-- Serial Number -->
+                                    <td>
+                                        <span class="serial-number">#<span th:text="${iterStat.count}">1</span></span>
+                                    </td>
+                                    
+                                    <!-- Order ID -->
+                                    <td>
+                                        <div>
+                                            <span class="order-id" th:text="${order.orderId}">ORD202603131493</span>
+                                            <span class="cancelled-badge" 
+                                                  th:if="${order.orderStatus == 'CANCELLED' and order.cancelledBy != null}"
+                                                  th:text="${order.cancelledBy == 'USER' ? 'By Customer' : 'By Admin'}">
+                                            </span>
+                                        </div>
+                                    </td>
+                                    
+                                    <!-- Customer -->
+                                    <td>
+                                        <div class="customer-info">
+                                            <span class="customer-name" th:text="${order.user.name}">Menaga</span>
+                                            <span class="customer-email" th:text="${order.user.email}">menaga28sweety@gmail.com</span>
+                                        </div>
+                                    </td>
+                                    
+                                    <!-- Date -->
+                                    <td>
+                                        <div class="date-info">
+                                            <span class="date-day" th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy')}">13 Mar 2026</span>
+                                            <span class="date-time" th:text="${#temporals.format(order.orderDate, 'hh:mm a')}">10:31 PM</span>
+                                        </div>
+                                    </td>
+                                    
+                                    <!-- Items -->
+                                    <td>
+                                        <span class="item-badge" th:text="${order.items.size()}">1</span>
+                                    </td>
+                                    
+                                    <!-- Total -->
+                                    <td>
+                                        <span class="amount-cell" th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₹59,590.00</span>
+                                    </td>
+                                    
+                                    <!-- Payment -->
+                                    <td>
+                                        <span class="payment-badge" 
+                                              th:classappend="${order.paymentStatus == 'PAID' ? 'payment-paid' : 
+                                                              (order.paymentStatus == 'REFUNDED' ? 'payment-refunded' : 
+                                                              (order.paymentStatus == 'ADVANCE_PAID' ? 'payment-advance' : 
+                                                              (order.paymentStatus == 'CANCELLED' ? 'payment-cancelled' : 'payment-pending')))}">
+                                            <i class="fas" th:classappend="${order.paymentStatus == 'PAID' ? 'fa-check-circle' : 
+                                                                             (order.paymentStatus == 'REFUNDED' ? 'fa-undo' : 
+                                                                             (order.paymentStatus == 'ADVANCE_PAID' ? 'fa-percent' : 
+                                                                             (order.paymentStatus == 'CANCELLED' ? 'fa-ban' : 'fa-clock')))}"></i>
+                                            <span th:text="${order.paymentStatus == 'ADVANCE_PAID' ? 'ADVANCE' : order.paymentStatus}">PENDING</span>
+                                        </span>
+                                    </td>
+                                    
+                                    <!-- Status -->
+                                    <td>
+                                        <span class="status-badge" 
+                                              th:classappend="${order.orderStatus == 'PENDING' ? 'status-pending' : 
+                                                              (order.orderStatus == 'CONFIRMED' ? 'status-confirmed' : 
+                                                              (order.orderStatus == 'SHIPPED' ? 'status-shipped' : 
+                                                              (order.orderStatus == 'DELIVERED' ? 'status-delivered' : 'status-cancelled')))}">
+                                            <i class="fas" th:classappend="${order.orderStatus == 'PENDING' ? 'fa-clock' : 
+                                                                             (order.orderStatus == 'CONFIRMED' ? 'fa-check-circle' : 
+                                                                             (order.orderStatus == 'SHIPPED' ? 'fa-shipping-fast' : 
+                                                                             (order.orderStatus == 'DELIVERED' ? 'fa-check-double' : 'fa-ban')))}"></i>
+                                            <span th:text="${order.orderStatus}">PENDING</span>
+                                        </span>
+                                    </td>
+                                    
+                                    <!-- Actions -->
+                                    <td>
+                                        <div class="action-group">
+                                            <!-- View Button -->
+                                            <a th:href="@{'/admin/orders/' + ${order.id}}" class="btn-icon btn-view" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            
+                                            <!-- Status Buttons (only for active orders) -->
+                                            <th:block th:if="${order.orderStatus != 'CANCELLED' and order.orderStatus != 'DELIVERED'}">
+                                                <th:block th:if="${order.orderStatus == 'PENDING'}">
+                                                    <form th:action="@{'/admin/orders/update-status-form/' + ${order.id}}" method="post" style="display: inline;">
+                                                        <input type="hidden" name="status" value="CONFIRMED">
+                                                        <button type="submit" class="btn-icon btn-confirm" 
+                                                                onclick="return confirm('Confirm this order?')"
+                                                                title="Confirm Order">
+                                                            <i class="fas fa-check-circle"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form th:action="@{'/admin/orders/update-status-form/' + ${order.id}}" method="post" style="display: inline;">
+                                                        <input type="hidden" name="status" value="CANCELLED">
+                                                        <button type="submit" class="btn-icon btn-cancel" 
+                                                                onclick="return confirm('Cancel this order?')"
+                                                                title="Cancel Order">
+                                                            <i class="fas fa-times-circle"></i>
+                                                        </button>
+                                                    </form>
+                                                </th:block>
+                                                
+                                                <th:block th:if="${order.orderStatus == 'CONFIRMED'}">
+                                                    <form th:action="@{'/admin/orders/update-status-form/' + ${order.id}}" method="post" style="display: inline;">
+                                                        <input type="hidden" name="status" value="SHIPPED">
+                                                        <button type="submit" class="btn-icon btn-ship" 
+                                                                onclick="return confirm('Mark as shipped?')"
+                                                                title="Mark as Shipped">
+                                                            <i class="fas fa-shipping-fast"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form th:action="@{'/admin/orders/update-status-form/' + ${order.id}}" method="post" style="display: inline;">
+                                                        <input type="hidden" name="status" value="CANCELLED">
+                                                        <button type="submit" class="btn-icon btn-cancel" 
+                                                                onclick="return confirm('Cancel this order?')"
+                                                                title="Cancel Order">
+                                                            <i class="fas fa-times-circle"></i>
+                                                        </button>
+                                                    </form>
+                                                </th:block>
+                                                
+                                                <th:block th:if="${order.orderStatus == 'SHIPPED'}">
+                                                    <form th:action="@{'/admin/orders/update-status-form/' + ${order.id}}" method="post" style="display: inline;">
+                                                        <input type="hidden" name="status" value="DELIVERED">
+                                                        <button type="submit" class="btn-icon btn-deliver" 
+                                                                onclick="return confirm('Mark as delivered?')"
+                                                                title="Mark as Delivered">
+                                                            <i class="fas fa-check-double"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form th:action="@{'/admin/orders/update-status-form/' + ${order.id}}" method="post" style="display: inline;">
+                                                        <input type="hidden" name="status" value="CANCELLED">
+                                                        <button type="submit" class="btn-icon btn-cancel" 
+                                                                onclick="return confirm('Cancel this order?')"
+                                                                title="Cancel Order">
+                                                            <i class="fas fa-times-circle"></i>
+                                                        </button>
+                                                    </form>
+                                                </th:block>
+                                            </th:block>
+                                            
+                                            <!-- Delivered - Show Completed Icon -->
+                                            <th:block th:if="${order.orderStatus == 'DELIVERED'}">
+                                                <span class="btn-icon btn-confirm" style="opacity: 1; cursor: default;" title="Order Completed">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </span>
+                                            </th:block>
+                                            
+                                            <!-- Cancelled - Show Cancelled Icon -->
+                                            <th:block th:if="${order.orderStatus == 'CANCELLED'}">
+                                                <span class="btn-icon btn-cancel" style="opacity: 1; cursor: default;" 
+                                                      th:title="${order.cancelledBy == 'USER' ? 'Cancelled by Customer' : 'Cancelled by Admin'}">
+                                                    <i class="fas fa-ban"></i>
+                                                </span>
+                                            </th:block>
+                                        </div>
+                                    </td>
+                                </tr>
+                                
+                                <!-- No Orders -->
+                                <tr th:if="${#lists.isEmpty(orders)}">
+                                    <td colspan="9">
+                                        <div class="empty-state">
+                                            <i class="fas fa-box-open"></i>
+                                            <h4>No Orders Found</h4>
+                                            <p th:if="${searchQuery != null and !searchQuery.isEmpty()}">
+                                                No orders matching "<strong th:text="${searchQuery}"></strong>"
+                                            </p>
+                                            <p th:if="${filterStatus != null and searchQuery == null}">
+                                                No orders with status "<strong th:text="${filterStatus}"></strong>"
+                                            </p>
+                                            <p th:if="${filterStatus == null and searchQuery == null}">
+                                                No orders in the system yet.
+                                            </p>
+                                            <a href="/admin/orders" class="btn-search">
+                                                <i class="fas fa-sync-alt"></i> Clear Filters
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="legend">
+                        <div class="legend-item"><span class="legend-color" style="background: #fff3cd;"></span> Pending</div>
+                        <div class="legend-item"><span class="legend-color" style="background: #cce5ff;"></span> Confirmed</div>
+                        <div class="legend-item"><span class="legend-color" style="background: #d1ecf1;"></span> Shipped</div>
+                        <div class="legend-item"><span class="legend-color" style="background: #d4edda;"></span> Delivered</div>
+                        <div class="legend-item"><span class="legend-color" style="background: #f8d7da;"></span> Cancelled</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

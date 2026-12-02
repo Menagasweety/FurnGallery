@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - FurnGallery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .cart-quantity-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .quantity-btn:hover {
+            background: #f0f0f0;
+        }
+        .quantity-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .quantity-input {
+            width: 50px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px;
+        }
+        .cart-shipping {
+            color: #e67e22;
+            font-weight: 500;
+        }
+        .product-review-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        .cart-product-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .cart-product-details {
+            flex: 1;
+        }
+        .cart-product-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        .cart-product-category {
+            color: #777;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .cart-remove-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.3s;
+        }
+        .cart-remove-btn:hover {
+            color: #c0392b;
+            text-decoration: underline;
+        }
+        .cart-price, .cart-total-price {
+            font-weight: 600;
+            color: #e67e22;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-top: 2px solid #333;
+            margin-top: 10px;
+        }
+        .btn-checkout {
+            background: #e67e22;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            font-weight: 600;
+            width: 100%;
+            margin: 15px 0 10px;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        .btn-checkout:hover {
+            background: #d35400;
+            color: white;
+        }
+        .btn-continue-shopping {
+            background: transparent;
+            color: #2c3e50;
+            padding: 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            border: 1px solid #2c3e50;
+            transition: all 0.3s;
+        }
+        .btn-continue-shopping:hover {
+            background: #2c3e50;
+            color: white;
+        }
+        .cart-header {
+            padding: 15px 0;
+            border-bottom: 2px solid #eee;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .cart-item {
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-empty {
+            text-align: center;
+            padding: 60px 0;
+            color: #999;
+        }
+        .cart-empty i {
+            font-size: 5rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="page-header">
+        <div class="container">
+            <h1 class="page-title">Shopping Cart</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Cart</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="cart-section">
+        <div class="container">
+            <div class="row">
+                <!-- Cart Items -->
+                <div class="col-lg-8">
+                    <div class="cart-items-container">
+                        <div class="cart-header">
+                            <div class="row">
+                                <div class="col-5">Product</div>
+                                <div class="col-2 text-center">Price</div>
+                                <div class="col-2 text-center">Shipping</div>
+                                <div class="col-1 text-center">Qty</div>
+                                <div class="col-2 text-center">Total</div>
+                            </div>
+                        </div>
+                        
+                        <div th:if="${cartItems != null and !cartItems.isEmpty()}">
+                            <div class="cart-item" th:each="product : ${cartItems}" th:with="quantity=${cartQuantities.get(product.id.toString())}">
+                                <div class="row align-items-center">
+                                    <div class="col-5">
+                                        <div class="cart-product-info">
+                                            <img th:if="${product.imageName != null}" 
+                                                 th:src="'/images/' + ${product.imageName}" 
+                                                 th:alt="${product.title}" 
+                                                 class="product-review-image">
+                                            <img th:unless="${product.imageName != null}" 
+                                                 src="https://via.placeholder.com/80x80?text=No+Image" 
+                                                 class="product-review-image">
+                                            <div class="cart-product-details">
+                                                <h4 class="cart-product-title" th:text="${product.title}">Product Title</h4>
+                                                <p class="cart-product-category" th:text="${product.category}">Category</p>
+                                                
+                                                <!-- Dimensions Display -->
+                                                <p class="cart-product-dimensions" th:if="${product.dimensions != null and !product.dimensions.isEmpty()}" 
+                                                   th:text="'Dimensions: ' + ${product.dimensions}">
+                                                    Dimensions: 500x600x300
+                                                </p>
+                                                
+                                                <button class="cart-remove-btn" th:onclick="'removeFromCart(\'' + ${product.id} + '\')'">
+                                                    <i class="fas fa-trash"></i> Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-2 text-center">
+                                        <span class="cart-price" th:text="'₹' + ${#numbers.formatDecimal(product.price, 1, 2)}">₹50000.00</span>
+                                    </div>
+                                    <div class="col-2 text-center">
+                                        <span class="cart-shipping" th:if="${product.shippingCharge > 0}" 
+                                              th:text="'₹' + ${#numbers.formatDecimal(product.shippingCharge, 1, 2)}">₹500.00</span>
+                                        <span class="cart-shipping text-success" th:if="${product.shippingCharge == 0}">FREE</span>
+                                    </div>
+                                    <div class="col-1 text-center">
+                                        <div class="cart-quantity-control">
+                                            <button class="quantity-btn minus" 
+                                                    th:onclick="'updateQuantity(\'' + ${product.id} + '\', ' + (${quantity} - 1) + ')'"
+                                                    th:if="${quantity > 1}">-</button>
+                                            <button class="quantity-btn minus" disabled th:if="${quantity <= 1}">-</button>
+                                            
+                                            <span class="quantity-display" th:text="${quantity}">1</span>
+                                            
+                                            <button class="quantity-btn plus" 
+                                                    th:onclick="'updateQuantity(\'' + ${product.id} + '\', ' + (${quantity} + 1) + ')'"
+                                                    th:if="${quantity < product.stock}">+</button>
+                                            <button class="quantity-btn plus" disabled th:if="${quantity >= product.stock}">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-2 text-center">
+                                        <span class="cart-total-price" th:text="'₹' + ${#numbers.formatDecimal(product.price * quantity, 1, 2)}">₹100000.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="cart-empty" th:if="${cartItems == null or cartItems.isEmpty()}">
+                            <i class="fas fa-shopping-cart"></i>
+                            <h3>Your cart is empty</h3>
+                            <p>Looks like you haven't added any items to your cart yet.</p>
+                            <a href="/products" class="btn-continue-shopping">Continue Shopping</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cart Summary -->
+                <div class="col-lg-4" th:if="${cartItems != null and !cartItems.isEmpty()}">
+                    <div class="cart-summary">
+                        <h3 class="summary-title">Order Summary</h3>
+                        
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span th:text="'₹' + ${#numbers.formatDecimal(subtotal, 1, 2)}">₹100000.00</span>
+                        </div>
+                        
+                        <div class="summary-row">
+                            <span>Shipping:</span>
+                            <span th:text="'₹' + ${#numbers.formatDecimal(totalShipping, 1, 2)}">₹1000.00</span>
+                        </div>
+                        
+                        <div class="summary-total">
+                            <span>Total:</span>
+                            <span th:text="'₹' + ${#numbers.formatDecimal(total, 1, 2)}">₹101000.00</span>
+                        </div>
+                        
+                        <a href="/checkout/" class="btn-checkout" th:if="${user != null}">
+                            <i class="fas fa-lock me-2"></i>Proceed to Checkout
+                        </a>
+                        
+                        <a href="/signin" class="btn-checkout" th:if="${user == null}" style="background: #3498db;">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login to Checkout
+                        </a>
+                        
+                        <a href="/products" class="btn-continue-shopping">
+                            <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    
+    <script src="/js/count-updater.js"></script>
+    <script>
+        function removeFromCart(productId) {
+            if(confirm('Remove this item from cart?')) {
+                fetch('/cart/remove', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'cartKey=' + encodeURIComponent(productId)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if(data.success) {
+                        updateAllCounts();
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to remove item');
+                });
+            }
+        }
+        
+        function updateQuantity(productId, quantity) {
+            if (quantity < 1) return;
+            
+            fetch('/cart/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'cartKey=' + encodeURIComponent(productId) + '&quantity=' + quantity
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success) {
+                    updateAllCounts();
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to update quantity');
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

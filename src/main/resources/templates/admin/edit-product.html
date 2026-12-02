@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product - Admin - FurnGallery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #e67e22;
+            --success: #27ae60;
+            --dark: #2b2d42;
+            --border: #e9ecef;
+        }
+
+        .admin-header {
+            background: white;
+            padding: 20px 30px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .admin-header h2 i {
+            color: var(--secondary);
+            margin-right: 10px;
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            color: white;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        .admin-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 150px);
+            padding: 20px;
+        }
+
+        .form-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-group label i {
+            color: var(--secondary);
+            margin-right: 5px;
+        }
+
+        .form-control {
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.1);
+        }
+
+        .text-muted {
+            color: #6c757d;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .current-image {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            padding: 5px;
+            margin-top: 10px;
+        }
+
+        .form-actions {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+            padding: 12px 35px;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover, .btn-cancel:hover {
+            transform: translateY(-2px);
+            color: white;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+
+        /* Checkbox styling */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 32px;
+        }
+        
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .checkbox-wrapper label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <!-- Admin Sidebar -->
+        <div th:replace="~{fragments/admin-sidebar :: admin-sidebar}"></div>
+        
+        <!-- Admin Main Content -->
+        <div class="admin-main">
+            <div class="admin-header">
+                <h2><i class="fas fa-edit"></i> Edit Product</h2>
+                <a href="/admin/products" class="btn-back">
+                    <i class="fas fa-arrow-left"></i> Back to Products
+                </a>
+            </div>
+            
+            <div class="admin-content">
+                <div class="form-container">
+                    <form th:action="@{'/admin/products/update'}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="id" th:value="${product.id}">
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-box"></i> Product Title *</label>
+                                    <input type="text" name="title" class="form-control" th:value="${product.title}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-tag"></i> Category *</label>
+                                    <select name="category" class="form-control" required>
+                                        <option value="">Select Category</option>
+                                        <option th:each="cat : ${categories}" 
+                                                th:value="${cat.name}" 
+                                                th:text="${cat.name}"
+                                                th:selected="${cat.name == product.category}"></option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-align-left"></i> Description *</label>
+                            <textarea name="description" class="form-control" rows="4" required th:text="${product.description}"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label><i class="fas fa-rupee-sign"></i> Price *</label>
+                                    <input type="number" name="price" step="0.01" min="0" class="form-control" th:value="${product.price}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label><i class="fas fa-cubes"></i> Stock *</label>
+                                    <input type="number" name="stock" min="0" class="form-control" th:value="${product.stock}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label><i class="fas fa-truck"></i> Shipping Charge *</label>
+                                    <input type="number" name="shippingCharge" step="0.01" min="0" class="form-control" th:value="${product.shippingCharge}" required>
+                                    <small class="text-muted">Enter 0 for free shipping</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="checkbox-wrapper">
+                                    <!-- FIXED: Checkbox handling with hidden field -->
+                                    <input type="hidden" name="_isActive" value="false" />
+                                    <input type="checkbox" name="isActive" id="isActive" value="true" th:checked="${product.isActive}" />
+                                    <label for="isActive"><i class="fas fa-toggle-on me-1"></i> Active</label>
+                                </div>
+                                <small class="text-muted d-block">Uncheck to hide product from store</small>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-ruler"></i> Sizes (Optional)</label>
+                                    <input type="text" name="sizes" class="form-control" th:value="${product.sizes}" placeholder="e.g., S,M,L,XL">
+                                    <small class="text-muted">Enter sizes separated by commas</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-arrows-alt"></i> Dimensions (Optional)</label>
+                                    <input type="text" name="dimensions" class="form-control" th:value="${product.dimensions}" placeholder="e.g., 120x60x75 cm">
+                                    <small class="text-muted">Length x Width x Height</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-image"></i> Product Image</label>
+                                    <input type="file" name="image" class="form-control" accept="image/*">
+                                    <small class="text-muted">Leave empty to keep current image</small>
+                                    <div th:if="${product.imageName}" class="mt-2">
+                                        <img th:src="'/images/' + ${product.imageName}" class="current-image">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label><i class="fas fa-cube"></i> 3D Model (Optional)</label>
+                                    <input type="file" name="model3d" class="form-control" accept=".glb,.gltf">
+                                    <small class="text-muted">Leave empty to keep current model</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Update Product</button>
+                            <a href="/admin/products" class="btn-cancel"><i class="fas fa-times"></i> Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

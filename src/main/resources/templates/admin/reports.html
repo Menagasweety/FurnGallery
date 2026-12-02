@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Reports - Admin - FurnGallery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+    <style>
+        :root {
+            --report-bg: #f4f7fb;
+            --card-bg: #ffffff;
+            --dark: #1f2d3d;
+            --muted: #7b8794;
+            --line: #e8edf3;
+            --orange: #e67e22;
+            --blue: #3498db;
+            --green: #27ae60;
+            --purple: #9b59b6;
+            --red: #e74c3c;
+            --yellow: #f39c12;
+            --shadow-soft: 0 10px 30px rgba(31, 45, 61, 0.08);
+            --shadow-hover: 0 16px 38px rgba(31, 45, 61, 0.12);
+        }
+
+        body {
+            background: var(--report-bg);
+        }
+
+        .report-shell {
+            padding: 26px;
+        }
+
+        .report-hero {
+            background:
+                radial-gradient(circle at top right, rgba(255,255,255,0.18), transparent 30%),
+                linear-gradient(135deg, #1f2d3d 0%, #243b55 48%, #0f2027 100%);
+            border-radius: 24px;
+            padding: 28px 30px;
+            color: #fff;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-hero::after {
+            content: "";
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title-wrap h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-title-wrap p {
+            margin: 10px 0 0;
+            color: rgba(255,255,255,0.82);
+            font-size: 1rem;
+        }
+
+        .hero-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 12px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-admin i {
+            font-size: 1.15rem;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-stat-card {
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 18px;
+            padding: 20px;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .hero-stat-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255,255,255,0.14);
+        }
+
+        .hero-stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .hero-stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.14);
+        }
+
+        .hero-stat-label {
+            color: rgba(255,255,255,0.78);
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .hero-stat-value {
+            font-size: 1.9rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin: 0;
+        }
+
+        .hero-stat-sub {
+            margin-top: 6px;
+            color: rgba(255,255,255,0.72);
+            font-size: 0.88rem;
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .report-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--line);
+            transition: all 0.3s ease;
+        }
+
+        .report-card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .report-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .report-card-title {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+
+        .report-card-subtitle {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .chart-box {
+            height: 360px;
+        }
+
+        .mini-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--dark);
+            background: #f7f9fc;
+            border: 1px solid var(--line);
+        }
+
+        .status-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .status-item {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 1px solid var(--line);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .status-name {
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .status-count {
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .status-progress {
+            margin-top: 8px;
+            grid-column: 2 / 4;
+            height: 8px;
+            background: #e9eef5;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .status-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        .insight-box {
+            margin-top: 18px;
+            background: linear-gradient(135deg, #fff8f2, #fffdf9);
+            border: 1px solid #f5dfcb;
+            border-radius: 18px;
+            padding: 16px;
+        }
+
+        .insight-box h5 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .insight-box p {
+            margin: 0;
+            color: #5f6c7b;
+            line-height: 1.6;
+            font-size: 0.93rem;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 24px;
+        }
+
+        .product-ranking {
+            display: grid;
+            gap: 14px;
+            margin-top: 6px;
+        }
+
+        .product-rank-item {
+            border: 1px solid var(--line);
+            background: #fbfcfe;
+            border-radius: 18px;
+            padding: 16px;
+        }
+
+        .product-rank-top {
+            display: grid;
+            grid-template-columns: 52px 1fr auto;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .rank-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #243b55, #141e30);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .product-meta h5 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .product-meta p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .product-revenue {
+            text-align: right;
+        }
+
+        .product-revenue strong {
+            display: block;
+            font-size: 1rem;
+            color: var(--dark);
+        }
+
+        .product-revenue span {
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .rank-bar {
+            height: 10px;
+            background: #e9eef5;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .rank-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #e67e22, #f39c12);
+        }
+
+        .smart-panel {
+            display: grid;
+            gap: 14px;
+        }
+
+        .smart-tile {
+            background: #fbfcfe;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 18px;
+        }
+
+        .smart-tile h5 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .smart-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .smart-desc {
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--muted);
+            background: #f8fafc;
+            border-radius: 18px;
+            border: 1px dashed var(--line);
+        }
+
+        .empty-state i {
+            font-size: 2.6rem;
+            color: #c4ced8;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 1200px) {
+            .report-grid,
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .hero-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .report-shell {
+                padding: 16px;
+            }
+
+            .report-hero {
+                padding: 22px 18px;
+                border-radius: 20px;
+            }
+
+            .hero-title-wrap h1 {
+                font-size: 1.7rem;
+            }
+
+            .hero-stat-value {
+                font-size: 1.55rem;
+            }
+
+            .report-card {
+                padding: 18px;
+                border-radius: 18px;
+            }
+
+            .chart-box {
+                height: 300px;
+            }
+
+            .product-rank-top {
+                grid-template-columns: 44px 1fr;
+            }
+
+            .product-revenue {
+                grid-column: 2;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <div th:replace="~{fragments/admin-sidebar :: admin-sidebar}"></div>
+
+        <div class="admin-main">
+            <div class="report-shell">
+                <!-- HERO -->
+                <div class="report-hero">
+                    <div class="hero-top">
+                        <div class="hero-title-wrap">
+                            <h1><i class="fas fa-chart-line me-2"></i>Sales Intelligence</h1>
+                            <p>Track revenue movement, order health, and top-performing products in one premium view.</p>
+                        </div>
+                        <div class="hero-admin">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Welcome, Admin</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="hero-stat-card">
+                            <div class="hero-stat-top">
+                                <div class="hero-stat-icon"><i class="fas fa-rupee-sign"></i></div>
+                                <div class="hero-stat-label">Revenue</div>
+                            </div>
+                            <h3 class="hero-stat-value" th:text="'₹' + ${#numbers.formatDecimal(totalRevenue, 1, 2)}">₹2,099.95</h3>
+                            <div class="hero-stat-sub">Total store revenue captured from orders</div>
+                        </div>
+
+                        <div class="hero-stat-card">
+                            <div class="hero-stat-top">
+                                <div class="hero-stat-icon"><i class="fas fa-shopping-bag"></i></div>
+                                <div class="hero-stat-label">Orders</div>
+                            </div>
+                            <h3 class="hero-stat-value" th:text="${totalOrders}">30</h3>
+                            <div class="hero-stat-sub">Overall order volume across tracked records</div>
+                        </div>
+
+                        <div class="hero-stat-card">
+                            <div class="hero-stat-top">
+                                <div class="hero-stat-icon"><i class="fas fa-chart-bar"></i></div>
+                                <div class="hero-stat-label">Avg Order</div>
+                            </div>
+                            <h3 class="hero-stat-value" th:text="'₹' + ${#numbers.formatDecimal(avgOrderValue, 1, 2)}">₹699.98</h3>
+                            <div class="hero-stat-sub">Average value generated per order</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOP GRID -->
+                <div class="report-grid">
+                    <!-- SALES TREND -->
+                    <div class="report-card">
+                        <div class="report-card-header">
+                            <div>
+                                <h4 class="report-card-title">Revenue Flow</h4>
+                                <p class="report-card-subtitle">Daily sales performance from the last 7 days</p>
+                            </div>
+                            <div class="mini-pill">
+                                <i class="fas fa-calendar-week"></i>
+                                Last 7 Days
+                            </div>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="dailySalesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- ORDER HEALTH -->
+                    <div class="report-card">
+                        <div class="report-card-header">
+                            <div>
+                                <h4 class="report-card-title">Order Health</h4>
+                                <p class="report-card-subtitle">Status mix and operational health snapshot</p>
+                            </div>
+                        </div>
+
+                        <div class="status-list" th:if="${statusCounts != null}">
+                            <div class="status-item">
+                                <div class="status-dot" style="background:#f39c12;"></div>
+                                <div class="status-name">Pending</div>
+                                <div class="status-count" th:text="${statusCounts.get('PENDING')}">0</div>
+                                <div class="status-progress">
+                                    <div class="status-progress-fill" style="background:#f39c12;"
+                                         th:style="'background:#f39c12; width:' + (${totalOrders > 0 ? (statusCounts.get('PENDING') * 100 / totalOrders) : 0}) + '%'">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="status-item">
+                                <div class="status-dot" style="background:#3498db;"></div>
+                                <div class="status-name">Confirmed</div>
+                                <div class="status-count" th:text="${statusCounts.get('CONFIRMED')}">0</div>
+                                <div class="status-progress">
+                                    <div class="status-progress-fill" style="background:#3498db;"
+                                         th:style="'background:#3498db; width:' + (${totalOrders > 0 ? (statusCounts.get('CONFIRMED') * 100 / totalOrders) : 0}) + '%'">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="status-item">
+                                <div class="status-dot" style="background:#9b59b6;"></div>
+                                <div class="status-name">Shipped</div>
+                                <div class="status-count" th:text="${statusCounts.get('SHIPPED')}">0</div>
+                                <div class="status-progress">
+                                    <div class="status-progress-fill" style="background:#9b59b6;"
+                                         th:style="'background:#9b59b6; width:' + (${totalOrders > 0 ? (statusCounts.get('SHIPPED') * 100 / totalOrders) : 0}) + '%'">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="status-item">
+                                <div class="status-dot" style="background:#27ae60;"></div>
+                                <div class="status-name">Delivered</div>
+                                <div class="status-count" th:text="${statusCounts.get('DELIVERED')}">0</div>
+                                <div class="status-progress">
+                                    <div class="status-progress-fill" style="background:#27ae60;"
+                                         th:style="'background:#27ae60; width:' + (${totalOrders > 0 ? (statusCounts.get('DELIVERED') * 100 / totalOrders) : 0}) + '%'">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="status-item">
+                                <div class="status-dot" style="background:#e74c3c;"></div>
+                                <div class="status-name">Cancelled</div>
+                                <div class="status-count" th:text="${statusCounts.get('CANCELLED')}">0</div>
+                                <div class="status-progress">
+                                    <div class="status-progress-fill" style="background:#e74c3c;"
+                                         th:style="'background:#e74c3c; width:' + (${totalOrders > 0 ? (statusCounts.get('CANCELLED') * 100 / totalOrders) : 0}) + '%'">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="insight-box">
+                            <h5><i class="fas fa-lightbulb me-2"></i>Quick Read</h5>
+                            <p>
+                                This panel makes the story obvious: order movement, delivery strength, and cancellation pressure.
+                                It reads faster than a donut and gives clearer operational insight.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTTOM GRID -->
+                <div class="bottom-grid">
+                    <!-- TOP PRODUCTS -->
+                    <div class="report-card">
+                        <div class="report-card-header">
+                            <div>
+                                <h4 class="report-card-title">Top Selling Products</h4>
+                                <p class="report-card-subtitle">Ranked by performance and revenue contribution</p>
+                            </div>
+                        </div>
+
+                        <div th:unless="${#lists.isEmpty(topProducts)}" class="product-ranking">
+                            <div class="product-rank-item" th:each="product, iterStat : ${topProducts}">
+                                <div class="product-rank-top">
+                                    <div class="rank-badge" th:text="${iterStat.count}">1</div>
+
+                                    <div class="product-meta">
+                                        <h5 th:text="${product[0]}">Product Name</h5>
+                                        <p>
+                                            <span th:text="${product[1]}">0</span> units sold
+                                        </p>
+                                    </div>
+
+                                    <div class="product-revenue">
+                                        <strong th:text="'₹' + ${#numbers.formatDecimal(product[1] * (product.length > 2 ? product[2] : 0), 1, 2)}">₹0.00</strong>
+                                        <span>Revenue</span>
+                                    </div>
+                                </div>
+
+                                <div class="rank-bar">
+                                    <div class="rank-bar-fill"
+                                         th:style="'width:' + (${topProducts[0][1] > 0 ? (product[1] * 100 / topProducts[0][1]) : 0}) + '%'">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(topProducts)}" class="empty-state">
+                            <i class="fas fa-box-open"></i>
+                            <p>No sales data available yet</p>
+                        </div>
+                    </div>
+
+                    <!-- SMART INSIGHTS -->
+                    <div class="report-card">
+                        <div class="report-card-header">
+                            <div>
+                                <h4 class="report-card-title">Smart Snapshot</h4>
+                                <p class="report-card-subtitle">Fast metrics for quick admin decisions</p>
+                            </div>
+                        </div>
+
+                        <div class="smart-panel">
+                            <div class="smart-tile">
+                                <h5>Cancellation Rate</h5>
+                                <div class="smart-value"
+                                     th:text="${totalOrders > 0 ? #numbers.formatDecimal((statusCounts.get('CANCELLED') * 100.0 / totalOrders), 1, 1) + '%' : '0%'}">
+                                    0%
+                                </div>
+                                <div class="smart-desc">Higher values indicate friction in ordering or fulfilment.</div>
+                            </div>
+
+                            <div class="smart-tile">
+                                <h5>Delivery Rate</h5>
+                                <div class="smart-value"
+                                     th:text="${totalOrders > 0 ? #numbers.formatDecimal((statusCounts.get('DELIVERED') * 100.0 / totalOrders), 1, 1) + '%' : '0%'}">
+                                    0%
+                                </div>
+                                <div class="smart-desc">A strong delivery rate signals operational reliability.</div>
+                            </div>
+
+                            <div class="smart-tile">
+                                <h5>Order Efficiency</h5>
+                                <div class="smart-value"
+                                     th:text="${totalOrders > 0 ? #numbers.formatDecimal(((statusCounts.get('CONFIRMED') + statusCounts.get('SHIPPED') + statusCounts.get('DELIVERED')) * 100.0 / totalOrders), 1, 1) + '%' : '0%'}">
+                                    0%
+                                </div>
+                                <div class="smart-desc">Measures how many orders are moving forward instead of stalling.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        var dailyCtx = document.getElementById('dailySalesChart');
+        if (dailyCtx) {
+            var dailyLabels = /*[[${dailySalesChartData != null ? dailySalesChartData.labels : {}}]]*/ [];
+            var dailyData = /*[[${dailySalesChartData != null ? dailySalesChartData.data : {}}]]*/ [];
+
+            if (!dailyData || dailyData.length === 0 || dailyData.every(val => val === 0)) {
+                dailyLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                dailyData = [0, 0, 0, 0, 0, 0, 0];
+            }
+
+            new Chart(dailyCtx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: dailyLabels,
+                    datasets: [{
+                        label: 'Sales (₹)',
+                        data: dailyData,
+                        backgroundColor: [
+                            'rgba(52, 152, 219, 0.88)',
+                            'rgba(46, 204, 113, 0.88)',
+                            'rgba(155, 89, 182, 0.88)',
+                            'rgba(230, 126, 34, 0.88)',
+                            'rgba(241, 196, 15, 0.88)',
+                            'rgba(231, 76, 60, 0.88)',
+                            'rgba(26, 188, 156, 0.88)'
+                        ],
+                        borderRadius: 12,
+                        borderSkipped: false,
+                        maxBarThickness: 46
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1f2d3d',
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Sales: ₹' + Number(context.raw).toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(31, 45, 61, 0.08)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value;
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+    });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

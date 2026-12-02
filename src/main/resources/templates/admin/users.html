@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - Admin - FurnGallery</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin.css">
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --card-bg: #ffffff;
+            --dark: #1f2d3d;
+            --muted: #7b8794;
+            --line: #e8edf3;
+            --orange: #e67e22;
+            --blue: #3498db;
+            --green: #27ae60;
+            --purple: #9b59b6;
+            --red: #e74c3c;
+            --yellow: #f39c12;
+            --shadow-soft: 0 10px 30px rgba(31, 45, 61, 0.08);
+            --shadow-hover: 0 16px 38px rgba(31, 45, 61, 0.12);
+        }
+
+        body {
+            background: var(--bg);
+        }
+
+        .admin-shell {
+            padding: 26px;
+        }
+
+        /* Hero Section */
+        .page-hero {
+            background: 
+                radial-gradient(circle at top right, rgba(255,255,255,0.18), transparent 30%),
+                linear-gradient(135deg, #1f2d3d 0%, #243b55 48%, #0f2027 100%);
+            border-radius: 24px;
+            padding: 28px 30px;
+            color: #fff;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-hero::after {
+            content: "";
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-title-wrap h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-title-wrap p {
+            margin: 10px 0 0;
+            color: rgba(255,255,255,0.82);
+            font-size: 1rem;
+        }
+
+        .hero-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 12px 16px;
+            border-radius: 999px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-admin i {
+            font-size: 1.15rem;
+        }
+
+        /* Search Card */
+        .search-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--line);
+        }
+
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .search-header i {
+            color: var(--orange);
+            font-size: 1.2rem;
+        }
+
+        .search-header h4 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid var(--line);
+            border-radius: 999px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            min-width: 250px;
+            background: white;
+        }
+
+        .search-input:focus {
+            border-color: var(--orange);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.1);
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, var(--orange), #d35400);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 999px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(230, 126, 34, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(230, 126, 34, 0.4);
+        }
+
+        .btn-clear {
+            background: white;
+            color: var(--dark);
+            border: 2px solid var(--line);
+            padding: 14px 28px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear:hover {
+            background: #f8fafc;
+            border-color: #ced4da;
+        }
+
+        /* Search Info */
+        .search-info {
+            background: linear-gradient(135deg, #e7f3ff, #d4e6ff);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            border-left: 6px solid var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-info i {
+            color: var(--blue);
+            font-size: 1.3rem;
+        }
+
+        .search-info .badge {
+            background: var(--blue);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            margin-left: 10px;
+        }
+
+        /* Table Card */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid var(--line);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--line);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-header h3 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-header h3 i {
+            color: var(--orange);
+        }
+
+        .result-count {
+            background: linear-gradient(135deg, var(--orange), #d35400);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        /* Table Styles */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 16px;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+
+        .users-table th {
+            background: #f8fafc;
+            padding: 16px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--dark);
+            border-bottom: 2px solid var(--line);
+            white-space: nowrap;
+        }
+
+        .users-table th i {
+            color: var(--orange);
+            margin-right: 6px;
+            font-size: 0.9rem;
+        }
+
+        .users-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+        }
+
+        .users-table tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        .users-table tbody tr:hover {
+            background: #f8fbff;
+        }
+
+        .user-id {
+            font-weight: 700;
+            color: var(--dark);
+            background: #f0f3f8;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .user-email {
+            color: var(--muted);
+            font-size: 0.9rem;
+            display: block;
+        }
+
+        .user-mobile {
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        /* Role Badges */
+        .role-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .role-admin {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            border: none;
+        }
+
+        .role-user {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+        }
+
+        .role-unknown {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+            border: none;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-active {
+            background: rgba(39, 174, 96, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+        }
+
+        .status-inactive {
+            background: rgba(231, 76, 60, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        .lock-unlocked {
+            background: rgba(39, 174, 96, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(39, 174, 96, 0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lock-locked {
+            background: rgba(231, 76, 60, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Action Buttons */
+        .action-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-4px) scale(1.05);
+            color: white;
+        }
+
+        .btn-edit {
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-toggle {
+            background: linear-gradient(145deg, #f39c12, #e67e22);
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-lock {
+            background: linear-gradient(145deg, #95a5a6, #7f8c8d);
+            box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+        }
+
+        .btn-delete {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Alert Messages */
+        .alert-card {
+            background: white;
+            border-radius: 18px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 6px solid;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .alert-success {
+            border-left-color: var(--green);
+            background: linear-gradient(135deg, #f0fff4, white);
+        }
+
+        .alert-danger {
+            border-left-color: var(--red);
+            background: linear-gradient(135deg, #fff5f5, white);
+        }
+
+        .alert-success i { color: var(--green); }
+        .alert-danger i { color: var(--red); }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-close:hover {
+            opacity: 1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            background: #f8fafc;
+            border-radius: 20px;
+            border: 2px dashed var(--line);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #cbd5e0;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h4 {
+            color: var(--dark);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            margin-bottom: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .admin-shell {
+                padding: 20px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .btn-search, .btn-clear {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title-wrap h1 {
+                font-size: 1.8rem;
+            }
+
+            .page-hero {
+                padding: 22px 18px;
+            }
+
+            .table-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .users-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .action-group {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-wrapper">
+        <div th:replace="~{fragments/admin-sidebar :: admin-sidebar}"></div>
+
+        <div class="admin-main">
+            <div class="admin-shell">
+                <!-- Hero Section -->
+                <div class="page-hero">
+                    <div class="hero-top">
+                        <div class="hero-title-wrap">
+                            <h1><i class="fas fa-users me-3"></i>Users</h1>
+                            <p>Manage customer accounts, roles, and account status.</p>
+                        </div>
+                        <div class="hero-admin">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Admin</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Success/Error Messages -->
+                <div th:if="${session.succMsg != null}" class="alert-card alert-success">
+                    <div>
+                        <i class="fas fa-check-circle me-2"></i>
+                        <span th:text="${session.succMsg}"></span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div th:if="${session.errorMsg != null}" class="alert-card alert-danger">
+                    <div>
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <span th:text="${session.errorMsg}"></span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Search Card -->
+                <div class="search-card">
+                    <div class="search-header">
+                        <i class="fas fa-search"></i>
+                        <h4>Search Users</h4>
+                    </div>
+                    <form action="/admin/users" method="get" class="search-box">
+                        <input type="text" name="query" class="search-input" 
+                               placeholder="Search by name, email, or mobile..." 
+                               th:value="${param.query}">
+                        <button type="submit" class="btn-search">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a href="/admin/users" class="btn-clear">
+                            <i class="fas fa-times-circle"></i> Clear
+                        </a>
+                    </form>
+                </div>
+
+                <!-- Search Info -->
+                <div class="search-info" th:if="${param.query != null and !param.query.isEmpty()}">
+                    <i class="fas fa-search"></i>
+                    <span>
+                        Search results for: "<strong th:text="${param.query}"></strong>"
+                        <span class="badge" th:text="${#lists.size(users)} + ' found'"></span>
+                    </span>
+                </div>
+
+                <!-- Table Card -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h3>
+                            <i class="fas fa-list"></i>
+                            All Users
+                            <span class="result-count" th:text="${#lists.size(users)}">0</span>
+                        </h3>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="users-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-hashtag"></i> ID</th>
+                                    <th><i class="fas fa-user"></i> Name</th>
+                                    <th><i class="fas fa-envelope"></i> Email</th>
+                                    <th><i class="fas fa-phone"></i> Mobile</th>
+                                    <th><i class="fas fa-tag"></i> Role</th>
+                                    <th><i class="fas fa-toggle-on"></i> Status</th>
+                                    <th><i class="fas fa-lock"></i> Locked</th>
+                                    <th><i class="fas fa-cog"></i> Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="user : ${users}" th:if="${not #lists.isEmpty(users)}">
+                                    <td>
+                                        <span class="user-id">#<span th:text="${user.id}">3</span></span>
+                                    </td>
+                                    <td>
+                                        <span class="user-name" th:text="${user.name}">Admin</span>
+                                    </td>
+                                    <td>
+                                        <span class="user-email" th:text="${user.email}">admin@furngallery.com</span>
+                                    </td>
+                                    <td>
+                                        <span class="user-mobile" th:text="${user.mobileNumber}">1234567890</span>
+                                    </td>
+                                    <td>
+                                        <!-- Handle role display properly -->
+                                        <span th:if="${user.role == 'ROLE_ADMIN'}" class="role-badge role-admin">
+                                            <i class="fas fa-crown"></i> Admin
+                                        </span>
+                                        <span th:if="${user.role == 'ROLE_USER'}" class="role-badge role-user">
+                                            <i class="fas fa-user"></i> User
+                                        </span>
+                                        <span th:if="${user.role == null or user.role == ''}" class="role-badge role-unknown">
+                                            <i class="fas fa-question"></i> No Role
+                                        </span>
+                                        <span th:if="${user.role != null and user.role != '' and user.role != 'ROLE_ADMIN' and user.role != 'ROLE_USER'}" 
+                                              class="role-badge role-unknown">
+                                            <i class="fas fa-tag"></i> <span th:text="${user.role}">Unknown</span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge" th:classappend="${user.isEnable} ? 'status-active' : 'status-inactive'">
+                                            <i class="fas" th:classappend="${user.isEnable} ? 'fa-check-circle' : 'fa-times-circle'"></i>
+                                            <span th:text="${user.isEnable} ? 'Active' : 'Inactive'">Active</span>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="lock-unlocked" th:if="${user.accountNonLocked}">
+                                            <i class="fas fa-unlock-alt"></i> No
+                                        </span>
+                                        <span class="lock-locked" th:unless="${user.accountNonLocked}">
+                                            <i class="fas fa-lock"></i> Yes
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="action-group">
+                                            <a th:href="@{'/admin/users/edit/' + ${user.id}}" 
+                                               class="btn-icon btn-edit" 
+                                               title="Edit User">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a th:href="@{'/admin/users/toggle-status/' + ${user.id}}" 
+                                               class="btn-icon btn-toggle" 
+                                               th:title="${user.isEnable} ? 'Disable User' : 'Enable User'">
+                                                <i class="fas" th:classappend="${user.isEnable} ? 'fa-ban' : 'fa-check-circle'"></i>
+                                            </a>
+                                            <a th:href="@{'/admin/users/toggle-lock/' + ${user.id}}" 
+                                               class="btn-icon btn-lock" 
+                                               th:title="${user.accountNonLocked} ? 'Lock Account' : 'Unlock Account'">
+                                                <i class="fas" th:classappend="${user.accountNonLocked} ? 'fa-lock' : 'fa-unlock-alt'"></i>
+                                            </a>
+                                            <a th:href="@{'/admin/users/delete/' + ${user.id}}" 
+                                               class="btn-icon btn-delete" 
+                                               onclick="return confirm('Are you sure you want to delete this user? This action cannot be undone.')" 
+                                               title="Delete User">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Empty State -->
+                                <tr th:if="${#lists.isEmpty(users)}">
+                                    <td colspan="8">
+                                        <div class="empty-state">
+                                            <i class="fas fa-users-slash"></i>
+                                            <h4>No Users Found</h4>
+                                            <p th:if="${param.query != null and !param.query.isEmpty()}">
+                                                No users matching "<strong th:text="${param.query}"></strong>"
+                                            </p>
+                                            <p th:if="${param.query == null or param.query.isEmpty()}">
+                                                No users in the system yet.
+                                            </p>
+                                            <span class="btn-search" style="cursor: default; opacity: 0.6;">
+                                                <i class="fas fa-users"></i> Add users via registration
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Clear session messages after display -->
+                <th:block th:if="${session.succMsg != null or session.errorMsg != null}">
+                    <script>
+                        setTimeout(function() {
+                            fetch('/admin/clear-messages', {method: 'POST'});
+                        }, 100);
+                    </script>
+                </th:block>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

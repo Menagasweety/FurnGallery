@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.title} + ' - FurnGallery'">Product Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .product-dimensions {
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 1rem;
+            color: #2c3e50;
+            border-left: 4px solid #e67e22;
+        }
+        .product-dimensions i {
+            color: #e67e22;
+            margin-right: 8px;
+        }
+
+        .product-shipping-info {
+            background: #e8f5e9;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #4caf50;
+        }
+        .product-shipping-info i {
+            color: #4caf50;
+            margin-right: 8px;
+        }
+        .shipping-free {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .shipping-charge {
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+        .toast-success { border-left: 4px solid #27ae60; }
+        .toast-error { border-left: 4px solid #e74c3c; }
+        .toast-warning { border-left: 4px solid #f39c12; }
+        .toast-info { border-left: 4px solid #3498db; }
+        .toast-icon { font-size: 1.5rem; }
+        .toast-success .toast-icon { color: #27ae60; }
+        .toast-error .toast-icon { color: #e74c3c; }
+        .toast-warning .toast-icon { color: #f39c12; }
+        .toast-info .toast-icon { color: #3498db; }
+        .toast-content { flex: 1; }
+        .toast-title { font-weight: 700; margin-bottom: 5px; }
+        .toast-message { color: #666; font-size: 0.9rem; }
+        .toast-close { cursor: pointer; color: #999; font-size: 1.2rem; }
+        .toast-close:hover { color: #666; }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #e67e22;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 5px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-add-to-wishlist-detail {
+            background: #f8f9fa;
+            color: #e74c3c;
+            border: 2px solid #e74c3c;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-add-to-wishlist-detail:hover, .btn-add-to-wishlist-detail.active {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-add-to-wishlist-detail i { font-size: 1.2rem; }
+
+        .reviews-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+        .reviews-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #e67e22;
+        }
+        .avg-rating { font-size: 1rem; color: #f39c12; margin-left: 10px; }
+        .review-count { font-size: 0.9rem; color: #6c757d; margin-left: 8px; }
+
+        .rating-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        .rating-bar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .rating-star-label { width: 50px; font-size: 0.9rem; font-weight: 600; color: #f39c12; }
+        .rating-bar-bg { flex: 1; height: 8px; background: #e9ecef; border-radius: 10px; overflow: hidden; }
+        .rating-bar-fill { height: 100%; background: #f39c12; border-radius: 10px; transition: width 0.3s ease; }
+        .rating-count { width: 35px; text-align: right; color: #6c757d; font-size: 0.85rem; }
+
+        .add-review-card, .edit-review-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+        .add-review-card h4, .edit-review-card h4 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .star-rating, .star-rating-edit {
+            display: inline-flex;
+            flex-direction: row-reverse;
+            gap: 5px;
+            margin: 10px 0;
+        }
+        .star-rating input, .star-rating-edit input { display: none; }
+        .star-rating label, .star-rating-edit label {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label,
+        .star-rating-edit label:hover,
+        .star-rating-edit label:hover ~ label,
+        .star-rating-edit input:checked ~ label {
+            color: #f39c12;
+        }
+
+        .rating-stars-large { font-size: 1.2rem; color: #f39c12; margin-bottom: 10px; }
+        .your-review-comment { color: #555; margin: 10px 0; line-height: 1.6; }
+
+        .review-card {
+            border: 1px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .review-card:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.08); border-color: #e67e22; }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+        .reviewer-info { display: flex; align-items: center; gap: 10px; }
+        .reviewer-info i { font-size: 1.5rem; color: #e67e22; }
+        .reviewer-name { font-weight: 600; color: #2c3e50; }
+        .review-date { color: #999; font-size: 0.85rem; }
+        .review-rating { color: #f39c12; font-size: 0.9rem; }
+        .review-comment { color: #555; line-height: 1.6; margin-bottom: 15px; }
+
+        .review-actions { display: flex; gap: 15px; margin-top: 10px; }
+        .btn-edit-review, .btn-edit-review-admin,
+        .btn-delete-review, .btn-delete-review-admin {
+            background: none;
+            border: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+            padding: 0;
+            transition: color 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-edit-review, .btn-edit-review-admin { color: #3498db; }
+        .btn-edit-review:hover, .btn-edit-review-admin:hover { color: #2980b9; }
+        .btn-delete-review, .btn-delete-review-admin { color: #e74c3c; }
+        .btn-delete-review:hover, .btn-delete-review-admin:hover { color: #c0392b; }
+
+        .btn-submit-review, .btn-update-review {
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-submit-review:hover, .btn-update-review:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 126, 34, 0.3);
+        }
+        .btn-cancel-edit {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .btn-signin-review {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+        }
+        .btn-signin-review:hover { transform: translateY(-2px); color: white; }
+
+        .no-reviews {
+            text-align: center;
+            padding: 60px 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px dashed #e9ecef;
+        }
+        .no-reviews i { color: #cbd5e0; }
+        .no-reviews h4 { color: #2c3e50; margin-bottom: 10px; }
+        .no-reviews p { color: #7f8c8d; margin-bottom: 20px; }
+
+        @media (max-width: 768px) {
+            .reviews-section { padding: 20px; }
+            .review-header { flex-direction: column; align-items: flex-start; }
+            .rating-bar-item { flex-wrap: wrap; }
+            .rating-star-label { width: 40px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="toastNotification" class="toast-notification">
+        <div class="toast-icon"><i class="fas fa-check-circle"></i></div>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Success</div>
+            <div class="toast-message" id="toastMessage">Action completed successfully!</div>
+        </div>
+        <div class="toast-close" onclick="hideToast()"><i class="fas fa-times"></i></div>
+    </div>
+
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="page-header">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item"><a href="/products">Products</a></li>
+                    <li class="breadcrumb-item active" th:text="${product.category}">Category</li>
+                    <li class="breadcrumb-item active" th:text="${product.title}">Product</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="product-detail-wrapper">
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="product-viewer-tabs">
+                        <button class="viewer-tab active" onclick="show2DView()">2D View</button>
+                        <button class="viewer-tab" th:if="${product.has3DModel}" onclick="show3DView()">3D View</button>
+                    </div>
+                    <div id="view2D" class="viewer-container">
+                        <img th:src="'/images/' + ${product.imageName}" th:alt="${product.title}" class="product-detail-image">
+                    </div>
+                    <div id="view3D" class="viewer-container" th:if="${product.has3DModel}"
+                        th:attr="data-model-url=${product.model3dUrl}" style="display: none; position: relative;"></div>
+                    <div class="texture-options" th:if="${product.textureUrl != null}">
+                        <div class="texture-option active" style="background: #8B4513;"></div>
+                        <div class="texture-option" style="background: #D2B48C;"></div>
+                        <div class="texture-option" style="background: #000000;"></div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="product-detail-info">
+                        <h1 class="detail-title" th:text="${product.title}">Product Title</h1>
+                        <p class="detail-category" th:text="${product.category}">Category</p>
+                        <div class="detail-price" th:text="'₹' + ${#numbers.formatDecimal(product.price, 1, 2)}">₹50000.00</div>
+
+                        <div class="product-dimensions" th:if="${product.hasDimensions}" 
+                             th:text="'Dimensions: ' + ${product.dimensions}">
+                            <i class="fas fa-ruler-combined"></i> Dimensions: 500x600x300
+                        </div>
+                        
+                        <div class="product-shipping-info" th:if="${product.shippingCharge > 0}">
+                            <i class="fas fa-truck"></i>
+                            <span class="shipping-charge">Shipping Charge: ₹<span th:text="${#numbers.formatDecimal(product.shippingCharge, 1, 2)}">500.00</span></span>
+                            <span class="text-muted ms-2">(per item)</span>
+                        </div>
+                        <div class="product-shipping-info" th:if="${product.shippingCharge == 0}">
+                            <i class="fas fa-truck"></i>
+                            <span class="shipping-free">Free Shipping</span>
+                        </div>
+                        
+                        <div class="detail-description">
+                            <h4>Description</h4>
+                            <p th:text="${product.description}">Product description goes here...</p>
+                        </div>
+
+                        <div class="detail-stock" th:if="${product.stock > 0}">
+                            <span class="in-stock"><i class="fas fa-check-circle"></i> In Stock</span>
+                            <span th:text="${product.stock} + ' units available'"></span>
+                        </div>
+                        <div class="detail-stock" th:if="${product.stock == 0}">
+                            <span class="out-of-stock"><i class="fas fa-times-circle"></i> Out of Stock</span>
+                        </div>
+
+                        <div class="detail-quantity">
+                            <label for="quantity">Quantity:</label>
+                            <input type="number" id="quantity" value="1" min="1" th:max="${product.stock}" class="quantity-input">
+                        </div>
+
+                        <div style="display: flex; align-items: center;">
+                            <button class="btn-add-to-cart-detail" th:if="${product.stock > 0}" onclick="addToCart(this)" th:attr="data-product-id=${product.id}">
+                                <span class="btn-text"><i class="fas fa-shopping-cart me-2"></i>Add to Cart</span>
+                                <span class="loading-spinner" style="display: none;"></span>
+                            </button>
+
+                            <button class="btn-add-to-wishlist-detail" onclick="toggleWishlist(this)" 
+                                    th:id="'wishlist-btn-' + ${product.id}" 
+                                    th:attr="data-product-id=${product.id}"
+                                    th:classappend="${isInWishlist ? 'active' : ''}">
+                                <span class="btn-text">
+                                    <i class="fas fa-heart" th:if="${isInWishlist}"></i>
+                                    <i class="far fa-heart" th:unless="${isInWishlist}"></i>
+                                    <span th:if="${isInWishlist}">Saved</span>
+                                    <span th:unless="${isInWishlist}">Save</span>
+                                </span>
+                                <span class="loading-spinner" style="display: none;"></span>
+                            </button>
+                        </div>
+
+                        <div class="product-features">
+                            <h4>Features</h4>
+                            <ul>
+                                <li><i class="fas fa-check"></i> Premium Quality</li>
+                                <li><i class="fas fa-check"></i> 30-Day Returns</li>
+                                <li><i class="fas fa-check"></i> 7 Days Replacement*</li>
+                                <li th:if="${product.has3DModel}"><i class="fas fa-cube"></i> Interactive 3D View</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="alert alert-info mt-3" th:if="${product.shippingCharge > 0}">
+                            <i class="fas fa-info-circle"></i>
+                            Estimated total for 1 item: ₹<span th:text="${#numbers.formatDecimal(product.price + product.shippingCharge, 1, 2)}">50500.00</span>
+                            <small>(including shipping)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews Section -->
+        <div class="reviews-section mt-5">
+            <div class="reviews-header">
+                <h3 class="reviews-title">
+                    <i class="fas fa-star me-2"></i>
+                    Customer Reviews
+                    <span class="avg-rating" th:if="${avgRating > 0}">
+                        (<span th:text="${avgRating}">4.5</span>/5)
+                        <span class="review-count" th:text="'(' + ${reviewCount} + ' reviews)'">(12 reviews)</span>
+                    </span>
+                </h3>
+            </div>
+
+            <div class="rating-summary" th:if="${reviewCount > 0}">
+                <div class="rating-bars">
+                    <div class="rating-bar-item" th:each="star : ${#numbers.sequence(5, 1, -1)}">
+                        <div class="rating-star-label">
+                            <span th:text="${star}">5</span> <i class="fas fa-star"></i>
+                        </div>
+                        <div class="rating-bar-bg">
+                            <div class="rating-bar-fill" 
+                                 th:style="'width: ' + (${ratingDistribution.get(star) * 100 / reviewCount}) + '%'">
+                            </div>
+                        </div>
+                        <div class="rating-count" th:text="${ratingDistribution.get(star)}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Review Form - Shows when user is logged in AND hasn't reviewed -->
+            <div class="add-review-card" 
+                 th:if="${user != null and not hasUserReviewed and user.role != 'ROLE_ADMIN'}">
+                <h4>Write a Review</h4>
+                <form th:action="@{'/reviews/add/' + ${product.id}}" method="post" class="review-form">
+                    <div class="rating-input">
+                        <label>Your Rating:</label>
+                        <div class="star-rating">
+                            <input type="radio" name="rating" value="5" id="star5" required><label for="star5">★</label>
+                            <input type="radio" name="rating" value="4" id="star4"><label for="star4">★</label>
+                            <input type="radio" name="rating" value="3" id="star3"><label for="star3">★</label>
+                            <input type="radio" name="rating" value="2" id="star2"><label for="star2">★</label>
+                            <input type="radio" name="rating" value="1" id="star1"><label for="star1">★</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <textarea name="comment" class="form-control" rows="3" 
+                                  placeholder="Share your experience with this product..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit-review">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Review
+                    </button>
+                </form>
+            </div>
+
+            <!-- Edit Review Form - Shows when user is logged in AND has reviewed -->
+            <div class="edit-review-card" th:if="${user != null and hasUserReviewed and user.role != 'ROLE_ADMIN'}">
+                <h4>Your Review</h4>
+                <div class="your-review-display">
+                    <div class="rating-stars-large">
+                        <i th:each="i : ${#numbers.sequence(1, userReview.rating)}" class="fas fa-star"></i>
+                        <i th:each="i : ${#numbers.sequence(userReview.rating + 1, 5)}" class="far fa-star"></i>
+                    </div>
+                    <p class="your-review-comment" th:text="${userReview.comment}">Great product!</p>
+                    <div class="review-actions">
+                        <button class="btn-edit-review" onclick="showEditForm()">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <form th:action="@{'/reviews/delete/' + ${userReview.id}}" method="post" style="display:inline;">
+                            <button type="submit" class="btn-delete-review" onclick="return confirm('Delete your review?')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div id="editReviewForm" class="edit-review-form" style="display:none;">
+                    <form th:action="@{'/reviews/update/' + ${userReview.id}}" method="post">
+                        <div class="rating-input">
+                            <label>Update Rating:</label>
+                            <div class="star-rating-edit">
+                                <input type="radio" name="rating" value="5" id="edit-star5" th:checked="${userReview.rating == 5}"><label for="edit-star5">★</label>
+                                <input type="radio" name="rating" value="4" id="edit-star4" th:checked="${userReview.rating == 4}"><label for="edit-star4">★</label>
+                                <input type="radio" name="rating" value="3" id="edit-star3" th:checked="${userReview.rating == 3}"><label for="edit-star3">★</label>
+                                <input type="radio" name="rating" value="2" id="edit-star2" th:checked="${userReview.rating == 2}"><label for="edit-star2">★</label>
+                                <input type="radio" name="rating" value="1" id="edit-star1" th:checked="${userReview.rating == 1}"><label for="edit-star1">★</label>
+                            </div>
+                        </div>
+                        <textarea name="comment" class="form-control" rows="3" th:text="${userReview.comment}" required></textarea>
+                        <div class="mt-2">
+                            <button type="submit" class="btn-update-review">Update Review</button>
+                            <button type="button" class="btn-cancel-edit" onclick="hideEditForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Admin Review Actions -->
+            <div class="admin-review-actions-header" th:if="${user != null and user.role == 'ROLE_ADMIN'}">
+                <div class="alert alert-info">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    <strong>Admin Mode:</strong> You can edit or delete any review.
+                </div>
+            </div>
+
+            <!-- Reviews List -->
+            <div class="reviews-list">
+                <h4 th:if="${not #lists.isEmpty(reviews)}">All Reviews</h4>
+                
+                <div class="review-card" th:each="review : ${reviews}" th:if="${not #lists.isEmpty(reviews)}">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <i class="fas fa-user-circle"></i>
+                            <strong class="reviewer-name" th:text="${review.user.name}">User Name</strong>
+                            <span class="review-date" th:text="${#temporals.format(review.createdAt, 'dd MMM yyyy')}">01 Jan 2026</span>
+                        </div>
+                        <div class="review-rating">
+                            <i th:each="i : ${#numbers.sequence(1, review.rating)}" class="fas fa-star"></i>
+                            <i th:each="i : ${#numbers.sequence(review.rating + 1, 5)}" class="far fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="review-comment" th:text="${review.comment}">This is a great product!</div>
+                    
+                    <!-- User's own review actions -->
+                    <div class="review-actions" th:if="${user != null and user.id == review.user.id and user.role != 'ROLE_ADMIN'}">
+                        <button class="btn-edit-review" th:onclick="'showUserEditForm(' + ${review.id} + ')'">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <form th:action="@{'/reviews/delete/' + ${review.id}}" method="post" style="display:inline;">
+                            <button type="submit" class="btn-delete-review" onclick="return confirm('Delete this review?')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Admin actions for any review -->
+                    <div class="review-actions" th:if="${user != null and user.role == 'ROLE_ADMIN'}">
+                        <button class="btn-edit-review-admin" th:onclick="'showAdminEditForm(' + ${review.id} + ')'">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <a th:href="@{'/admin/reviews/delete/' + ${review.id}}" 
+                           class="btn-delete-review-admin" 
+                           onclick="return confirm('Delete this review?')">
+                            <i class="fas fa-trash-alt"></i> Delete
+                        </a>
+                    </div>
+                    
+                    <!-- User Edit Modal -->
+                    <div th:id="'userEditModal' + ${review.id}" class="modal fade">
+                        <div class="modal-dialog modal-sm">
+                            <div class="modal-content">
+                                <form th:action="@{'/reviews/update/' + ${review.id}}" method="post">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Edit Your Review</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Rating</label>
+                                            <select name="rating" class="form-select" required>
+                                                <option value="5" th:selected="${review.rating == 5}">★★★★★ (5)</option>
+                                                <option value="4" th:selected="${review.rating == 4}">★★★★☆ (4)</option>
+                                                <option value="3" th:selected="${review.rating == 3}">★★★☆☆ (3)</option>
+                                                <option value="2" th:selected="${review.rating == 2}">★★☆☆☆ (2)</option>
+                                                <option value="1" th:selected="${review.rating == 1}">★☆☆☆☆ (1)</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Comment</label>
+                                            <textarea name="comment" class="form-control" rows="4" th:text="${review.comment}" required></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Update</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Admin Edit Modal -->
+                    <div th:id="'adminEditModal' + ${review.id}" class="modal fade">
+                        <div class="modal-dialog modal-sm">
+                            <div class="modal-content">
+                                <form th:action="@{'/admin/reviews/update'}" method="post">
+                                    <input type="hidden" name="id" th:value="${review.id}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Edit Review (Admin)</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Product</label>
+                                            <input type="text" class="form-control" th:value="${review.product.title}" disabled>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Customer</label>
+                                            <input type="text" class="form-control" th:value="${review.user.name}" disabled>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Rating</label>
+                                            <select name="rating" class="form-select" required>
+                                                <option value="5" th:selected="${review.rating == 5}">★★★★★ (5)</option>
+                                                <option value="4" th:selected="${review.rating == 4}">★★★★☆ (4)</option>
+                                                <option value="3" th:selected="${review.rating == 3}">★★★☆☆ (3)</option>
+                                                <option value="2" th:selected="${review.rating == 2}">★★☆☆☆ (2)</option>
+                                                <option value="1" th:selected="${review.rating == 1}">★☆☆☆☆ (1)</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Comment</label>
+                                            <textarea name="comment" class="form-control" rows="4" th:text="${review.comment}" required></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- No Reviews - FIXED to show proper buttons based on login status -->
+                <div th:if="${#lists.isEmpty(reviews)}" class="no-reviews">
+                    <i class="fas fa-star-of-life fa-3x mb-3"></i>
+                    <h4>No Reviews Yet</h4>
+                    <p>Be the first to review this product!</p>
+                    
+                    <!-- If user is NOT logged in -->
+                    <div th:if="${user == null}">
+                        <a href="/signin" class="btn-signin-review">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login to Write a Review
+                        </a>
+                    </div>
+                    
+                    <!-- If user IS logged in and HAS NOT reviewed -->
+                    <div th:if="${user != null and not hasUserReviewed and user.role != 'ROLE_ADMIN'}">
+                        <button class="btn-signin-review" onclick="document.querySelector('.add-review-card').scrollIntoView({behavior:'smooth'});">
+                            <i class="fas fa-pen me-2"></i>Write a Review
+                        </button>
+                    </div>
+                    
+                    <!-- If user IS logged in and HAS reviewed (should not show this because hasUserReviewed is true) -->
+                    <div th:if="${user != null and hasUserReviewed}">
+                        <p class="text-success mt-3">✓ You've already reviewed this product!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Products -->
+        <div class="related-products-section">
+            <h3 class="related-title">Related Products</h3>
+            <div class="row">
+                <div class="col-lg-3 col-md-4 col-sm-6" th:each="related : ${relatedProducts}">
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img th:src="'/images/' + ${related.imageName}" th:alt="${related.title}" class="product-img">
+                        </div>
+                        <div class="product-info">
+                            <h4 class="product-title" th:text="${related.title}">Title</h4>
+                            <p class="product-price" th:text="'₹' + ${#numbers.formatDecimal(related.price, 1, 2)}">₹99.00</p>
+                            <p class="small text-muted" th:if="${related.shippingCharge > 0}">
+                                + ₹<span th:text="${#numbers.formatDecimal(related.shippingCharge, 1, 2)}">50</span> shipping
+                            </p>
+                            <p class="small text-success" th:if="${related.shippingCharge == 0}">
+                                Free Shipping
+                            </p>
+                            <a th:href="@{'/product/' + ${related.id}}" class="btn-view-details w-100 text-center">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script th:inline="javascript">
+        let toastTimeout;
+
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = toast.querySelector('.toast-icon i');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            let iconClass = 'fas fa-check-circle';
+            let toastClass = 'toast-notification toast-success';
+            if (type === 'error') { iconClass = 'fas fa-exclamation-circle'; toastClass = 'toast-notification toast-error'; }
+            if (type === 'warning') { iconClass = 'fas fa-exclamation-triangle'; toastClass = 'toast-notification toast-warning'; }
+            if (type === 'info') { iconClass = 'fas fa-info-circle'; toastClass = 'toast-notification toast-info'; }
+            toastIcon.className = iconClass;
+            toast.className = toastClass + ' show';
+            toastTimeout = setTimeout(() => hideToast(), 3000);
+        }
+
+        function hideToast() {
+            const toast = document.getElementById('toastNotification');
+            toast.classList.remove('show');
+            if (toastTimeout) clearTimeout(toastTimeout);
+        }
+
+        function addToCart(button) {
+            const productId = button.getAttribute('data-product-id');
+            const quantity = document.getElementById('quantity').value;
+            const btnText = button.querySelector('.btn-text');
+            const spinner = button.querySelector('.loading-spinner');
+            button.disabled = true;
+            if (btnText) btnText.style.display = 'none';
+            if (spinner) spinner.style.display = 'inline-block';
+            fetch('/cart/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'productId=' + encodeURIComponent(productId) + '&quantity=' + encodeURIComponent(quantity)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Added to Cart!', 'Product has been added to your cart.', 'success');
+                    if (typeof updateCartCount === 'function') updateCartCount();
+                    else fetchCartCount();
+                    document.dispatchEvent(new CustomEvent('cartUpdated'));
+                } else {
+                    showToast('Error!', data.message || 'Failed to add to cart', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Error!', 'Failed to add to cart. Please try again.', 'error');
+            })
+            .finally(() => {
+                button.disabled = false;
+                if (btnText) btnText.style.display = 'inline';
+                if (spinner) spinner.style.display = 'none';
+            });
+        }
+
+        function toggleWishlist(button) {
+            const productId = button.getAttribute('data-product-id');
+            const btnText = button.querySelector('.btn-text');
+            const spinner = button.querySelector('.loading-spinner');
+            button.disabled = true;
+            if (btnText) btnText.style.display = 'none';
+            if (spinner) spinner.style.display = 'inline-block';
+            fetch('/wishlist/add/' + productId, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.inWishlist) {
+                        button.classList.add('active');
+                        const icon = button.querySelector('i');
+                        if (icon) icon.className = 'fas fa-heart';
+                        const textSpan = button.querySelector('.btn-text span');
+                        if (textSpan) textSpan.textContent = 'Saved';
+                        showToast('Added to Wishlist!', 'Product saved to your wishlist', 'success');
+                    } else {
+                        button.classList.remove('active');
+                        const icon = button.querySelector('i');
+                        if (icon) icon.className = 'far fa-heart';
+                        const textSpan = button.querySelector('.btn-text span');
+                        if (textSpan) textSpan.textContent = 'Save';
+                        showToast('Removed', 'Product removed from wishlist', 'info');
+                    }
+                    if (data.wishlistCount !== undefined) updateWishlistCountDisplay(data.wishlistCount);
+                    else fetchWishlistCount();
+                    document.dispatchEvent(new CustomEvent('wishlistUpdated'));
+                } else {
+                    if (data.loginRequired) {
+                        showToast('Login Required', 'Please login to save items', 'warning');
+                        setTimeout(() => window.location.href = '/signin', 2000);
+                    } else {
+                        showToast('Error!', data.message || 'Failed to update wishlist', 'error');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Error!', 'Failed to update. Please try again.', 'error');
+            })
+            .finally(() => {
+                button.disabled = false;
+                if (btnText) btnText.style.display = 'inline';
+                if (spinner) spinner.style.display = 'none';
+            });
+        }
+
+        function fetchCartCount() {
+            fetch('/cart/count').then(response => response.json()).then(data => updateCartCountDisplay(data.count)).catch(error => console.error('Error updating cart count:', error));
+        }
+        function updateCartCountDisplay(count) {
+            document.querySelectorAll('.cart-count').forEach(el => { el.textContent = count; el.style.display = count > 0 ? 'flex' : 'none'; });
+        }
+        function fetchWishlistCount() {
+            fetch('/wishlist/count').then(response => response.json()).then(data => updateWishlistCountDisplay(data.count)).catch(error => console.error('Error updating wishlist count:', error));
+        }
+        function updateWishlistCountDisplay(count) {
+            document.querySelectorAll('.wishlist-count').forEach(el => { el.textContent = count; el.style.display = count > 0 ? 'flex' : 'none'; });
+        }
+        window.updateCartCount = fetchCartCount;
+        window.updateWishlistCount = fetchWishlistCount;
+        document.addEventListener('DOMContentLoaded', function() { fetchCartCount(); fetchWishlistCount(); });
+        document.addEventListener('cartUpdated', fetchCartCount);
+        document.addEventListener('wishlistUpdated', fetchWishlistCount);
+    </script>
+    
+    <script>
+        function showEditForm() {
+            document.getElementById('editReviewForm').style.display = 'block';
+            document.querySelector('.your-review-display').style.display = 'none';
+        }
+        function hideEditForm() {
+            document.getElementById('editReviewForm').style.display = 'none';
+            document.querySelector('.your-review-display').style.display = 'block';
+        }
+        function showUserEditForm(reviewId) {
+            new bootstrap.Modal(document.getElementById('userEditModal' + reviewId)).show();
+        }
+        function showAdminEditForm(reviewId) {
+            new bootstrap.Modal(document.getElementById('adminEditModal' + reviewId)).show();
+        }
+    </script>
+    
+    <script src="/js/count-updater.js"></script>
+    <script src="/js/cart.js"></script>
+    <script src="/js/wishlist.js"></script>
+    <script src="/js/product-viewer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
